@@ -1,18 +1,22 @@
 [package]
-name = "stela-cli"
+name = "silicross-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-# Stela's source here is GPL-2.0-or-later. The `stela` binary links Apache-2.0
+# Stela's source here is GPL-2.0-or-later. The `silicross` binary links Apache-2.0
 # crates and no GPL-2.0-only code, so it is distributed as a whole under
 # GPL-3.0-or-later (NOTICE).
-description = "The stela command: prepares the USB installer that boots macOS on a PC through Stela"
+description = "Silicross command line for inspecting and maintaining compatibility-layer media"
 repository.workspace = true
 rust-version.workspace = true
 publish = false
 
+[lib]
+# Keep the Rust library name used by early tooling and research callers.
+name = "stela_cli"
+
 [[bin]]
-name = "stela"
+name = "silicross"
 path = "src/main.rs"
 
 [dependencies]

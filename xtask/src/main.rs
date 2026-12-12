@@ -35,7 +35,7 @@ enum Task {
         #[arg(long)]
         low_memory: bool,
     },
-    /// Build the release `stela` with its matching `stela.efi` embedded.
+    /// Build the release `silicross` with its matching `stela.efi` embedded.
     Dist,
     /// Run ignored oracle tests whose declared inputs are present and write a dated report.
     Oracles(oracles::Oracles),

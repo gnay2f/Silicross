@@ -8,7 +8,7 @@ repository.workspace = true
 rust-version.workspace = true
 publish = false
 
-# The research and development commands; the shipped `stela` is stela-cli's.
+# The research and development commands; the shipped `silicross` is silicross-cli's.
 [[bin]]
 name = "stela-dev"
 path = "src/main.rs"

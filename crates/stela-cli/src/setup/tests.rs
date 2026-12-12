@@ -578,7 +578,10 @@ fn setup_installs_from_the_usb_and_uninstall_restores_it() {
     );
 
     let report = setup(&environment(host), command(&f, &f.esp)).unwrap();
-    assert!(report.contains("Check it with `stela status`"), "{report}");
+    assert!(
+        report.contains("Check it with `silicross status`"),
+        "{report}"
+    );
     assert!(!report.contains("uninstall"), "{report}");
     assert!(report.contains("pick the PC disk"), "{report}");
     let record = record(&f);
@@ -619,7 +622,10 @@ fn setup_installs_from_the_usb_and_uninstall_restores_it() {
     // A second setup is refused until the first is undone.
     let again = setup(&environment(host), command(&f, &f.esp));
     let again = again.unwrap_err().to_string();
-    assert!(again.contains("start over with `stela create`"), "{again}");
+    assert!(
+        again.contains("start over with `silicross create`"),
+        "{again}"
+    );
     assert!(!again.contains("uninstall"), "{again}");
     // The only install is not removed alone.
     let error = rerun(&f, |c| {
@@ -840,7 +846,10 @@ fn older_setups_are_still_read_and_undone() {
         .unwrap_err()
         .to_string();
     assert!(error.contains("too old for this one to read"), "{error}");
-    assert!(error.contains("Start over with `stela create`"), "{error}");
+    assert!(
+        error.contains("Start over with `silicross create`"),
+        "{error}"
+    );
     let error = rerun(&f, |c| c.action = Action::Status)
         .unwrap_err()
         .to_string();
@@ -1442,7 +1451,10 @@ fn install_and_repair_unmount_target_filesystems() {
         .to_string();
     assert!(error.contains("holds another file system"), "{error}");
     let report = rerun(&f, |c| c.action = Action::Repair).unwrap();
-    assert!(report.contains("`stela repair --erase-target`"), "{report}");
+    assert!(
+        report.contains("`silicross repair --erase-target`"),
+        "{report}"
+    );
     assert!(!erased(&f));
     rerun(&f, |c| {
         c.action = Action::Repair;
@@ -1790,7 +1802,7 @@ fn installed_disk_preserves_boot_choices_and_partitions() {
         error.contains("is not connected to this computer"),
         "{error}"
     );
-    assert!(error.contains("run stela on the PC itself"), "{error}");
+    assert!(error.contains("run silicross on the PC itself"), "{error}");
     assert_eq!(partition_bytes(&f, NOR), nor);
     f.host.partitions.get_mut(NOR).unwrap().0.guid = NOR_GUID.to_ascii_lowercase();
 
@@ -2306,7 +2318,7 @@ fn stela_update_replaces_the_loader_and_keeps_the_newest_pack() {
     fs::write(packs.join(translations::pack_name(&[0xab; 32])), b"STLT").unwrap();
     // The report names no translation pack: they are the cache's own.
     let report = update(false).unwrap();
-    assert!(report.contains("Stela          "), "{report}");
+    assert!(report.contains("Silicross      "), "{report}");
     assert!(
         !report.contains(&written[0].display().to_string()),
         "{report}"
@@ -2448,7 +2460,7 @@ fn revision_update_rebuilds_bundles() {
     );
     assert!(!status.contains("revision"), "{status}");
     assert!(!status.contains("--fetch"), "{status}");
-    assert!(status.contains("`stela update`"), "{status}");
+    assert!(status.contains("`silicross update`"), "{status}");
     // A repair prepares them again first, as the update does; a dry run
     // says so and changes nothing.
     let before = (snapshot(&f.esp), snapshot(&stela_volume(&f)));
@@ -2720,7 +2732,7 @@ fn repair_puts_a_damaged_bundle_back_from_the_usbs_own_image() {
     let problems = rerun(&f, |c| c.action = Action::Status)
         .unwrap_err()
         .to_string();
-    assert!(problems.contains("`stela repair`"), "{problems}");
+    assert!(problems.contains("`silicross repair`"), "{problems}");
     assert!(!problems.contains("--fetch"), "{problems}");
     // No image, no network: the stick holds the image.
     let plan = rerun(&f, |c| {
@@ -2778,8 +2790,8 @@ fn status_advises_update_stela_while_bundles_are_of_another_revision() {
     let mut status = update_request(&f, &f._dir.path().join("cache"));
     status.action = Action::Status;
     let problems = status.dispatch(&environment).unwrap_err().to_string();
-    assert!(problems.contains("`stela update`"), "{problems}");
-    assert!(!problems.contains("`stela repair`"), "{problems}");
+    assert!(problems.contains("`silicross update`"), "{problems}");
+    assert!(!problems.contains("`silicross repair`"), "{problems}");
     // Repair prepares the bundles again first, as the update does, and
     // names what else it needs before downloading anything (downloads
     // panic here).
@@ -2942,7 +2954,7 @@ fn a_piece_an_install_found_damaged_is_named_by_status_and_put_right_by_repair()
         problems.contains("1 part of macOS on the stick failed its check during an install"),
         "{problems}"
     );
-    assert!(problems.contains("`stela repair`"), "{problems}");
+    assert!(problems.contains("`silicross repair`"), "{problems}");
     // Repair finds it by itself, and writes it again from the image.
     let done = repair(false, false);
     assert!(done.contains("1 part damaged: written again"), "{done}");
@@ -3616,7 +3628,10 @@ fn interrupted_first_setup_of_another_build_or_target_is_refused() {
     );
     assert!(error.contains("this one STELA2"), "{error}");
     assert!(error.contains("target"), "{error}");
-    assert!(error.contains("start over with `stela create`"), "{error}");
+    assert!(
+        error.contains("start over with `silicross create`"),
+        "{error}"
+    );
     let mut renamed = installed_command(&f);
     renamed.install = Some("Other".into());
     let error = setup(&environment(&f.host), renamed)
@@ -3733,7 +3748,7 @@ fn medium_pieces(f: &Fixture) -> Vec<PathBuf> {
     pieces
 }
 
-/// Run the interrupted setup again as `stela repair` does: no
+/// Run the interrupted setup again as `silicross repair` does: no
 /// installer choice, which comes from the record.
 fn resume_setup(f: &Fixture) -> String {
     let mut again = installed_command(f);
@@ -3932,11 +3947,11 @@ fn interrupted_disk_add_is_finished_by_repair_initialize_nor() {
     let problems = status().unwrap_err().to_string();
     assert!(problems.contains("never booted"), "{problems}");
     assert!(
-        problems.contains("`stela repair --initialize-nor`"),
+        problems.contains("`silicross repair --initialize-nor`"),
         "{problems}"
     );
     assert!(!problems.contains("state restore"), "{problems}");
-    assert!(problems.contains("`stela repair`"), "{problems}");
+    assert!(problems.contains("`silicross repair`"), "{problems}");
     // Without the flag, repair names it and leaves the partition alone.
     let repair = |initialize: bool, dry_run: bool| {
         rerun(&f, |c| {
@@ -3948,7 +3963,7 @@ fn interrupted_disk_add_is_finished_by_repair_initialize_nor() {
     };
     let report = repair(false, false).unwrap();
     assert!(
-        report.contains("`stela repair --initialize-nor`"),
+        report.contains("`silicross repair --initialize-nor`"),
         "{report}"
     );
     assert_eq!(state()[..], foreign[..]);
@@ -3999,7 +4014,7 @@ fn records_with_the_retired_signing_opt_in_are_still_read() {
     let problems = rerun(&f, |c| c.action = Action::Status)
         .unwrap_err()
         .to_string();
-    assert!(problems.contains("`stela repair`"), "{problems}");
+    assert!(problems.contains("`silicross repair`"), "{problems}");
     rerun(&f, |c| {
         c.action = Action::Repair;
         c.ipsw = Some(f.ipsw.clone());
@@ -4188,7 +4203,7 @@ fn repair_lets_a_chosen_disks_metal_plugin_repair_run_again_on_the_pc() {
     setup(&environment(&f.host), command(&f, &f.esp)).unwrap();
     assert!(record(&f).installs[0].disk.is_chosen());
     // The PC's partition Install macOS chose, with the machine state in its
-    // tail, as `stela log` finds it there.
+    // tail, as `silicross log` finds it there.
     const GUID: &str = "5e1a0000-0000-4000-8000-0000000000c1";
     const BYTES: u64 = 64 << 20;
     let image = f._dir.path().join("disk0s2.img");
@@ -4358,7 +4373,7 @@ fn repair_restores_recorded_state() {
     let error = status().unwrap_err().to_string();
     assert!(error.contains("needs new boot files"), "{error}");
     assert!(!error.contains("ECID"), "{error}");
-    assert!(error.contains("`stela repair`"), "{error}");
+    assert!(error.contains("`silicross repair`"), "{error}");
     assert!(!error.contains("--fetch"), "{error}");
     rerun(&f, |c| {
         c.action = Action::Repair;
@@ -5411,12 +5426,12 @@ fn host_firmware_publication_preserves_guest_bundles() {
 fn assert_hints_name_the_usb(text: &str) {
     let several = SEVERAL.get();
     let mut hints = 0;
-    for hint in text.split("`stela ").skip(1) {
+    for hint in text.split("`silicross ").skip(1) {
         let hint = hint.split('`').next().unwrap();
         hints += 1;
         assert!(
             !hint.starts_with("setup") && !hint.contains("--usb"),
-            "`stela {hint}` in:\n{text}"
+            "`silicross {hint}` in:\n{text}"
         );
         let first = hint.split(' ').next().unwrap();
         assert!(
@@ -5424,12 +5439,12 @@ fn assert_hints_name_the_usb(text: &str) {
                 "create", "update", "repair", "status", "settings", "log", "nvram", "state"
             ]
             .contains(&first),
-            "`stela {hint}` in:\n{text}"
+            "`silicross {hint}` in:\n{text}"
         );
         assert_eq!(
             hint.contains("ESP"),
             several && hint != "create",
-            "`stela {hint}` in:\n{text}"
+            "`silicross {hint}` in:\n{text}"
         );
     }
     assert!(hints > 0, "no command in:\n{text}");
@@ -5500,7 +5515,7 @@ fn every_maintenance_hint_names_the_usb() {
     let problems = rerun(&f, |c| c.action = Action::Status)
         .unwrap_err()
         .to_string();
-    assert!(problems.contains("`stela repair`"), "{problems}");
+    assert!(problems.contains("`silicross repair`"), "{problems}");
     assert_hints_name_the_usb(&problems);
     let report = rerun(&f, |c| {
         c.action = Action::Repair;
@@ -5516,7 +5531,7 @@ fn every_maintenance_hint_names_the_usb() {
         .to_string();
     SEVERAL.set(false);
     assert!(
-        problems.contains(&format!("`stela repair {}`", f.esp.display())),
+        problems.contains(&format!("`silicross repair {}`", f.esp.display())),
         "{problems}"
     );
     SEVERAL.set(true);
@@ -5528,7 +5543,10 @@ fn every_maintenance_hint_names_the_usb() {
         .to_string();
     NAMED.set(None);
     SEVERAL.set(false);
-    assert!(problems.contains("`stela repair /dev/sdb`"), "{problems}");
+    assert!(
+        problems.contains("`silicross repair /dev/sdb`"),
+        "{problems}"
+    );
     assert!(
         !problems.contains(&format!("repair {}", f.esp.display())),
         "{problems}"
@@ -5779,7 +5797,7 @@ fn status_and_repair_name_the_firmware_the_last_boot_asked_for() {
         error.contains("asked for firmware rtl_nic/rtl8168d-1.fw (realtek 10ec:8168 xid-281)"),
         "{error}"
     );
-    assert!(error.contains("`stela repair`"), "{error}");
+    assert!(error.contains("`silicross repair`"), "{error}");
     let before = snapshot(&f.esp);
     let report = rerun(&f, |c| {
         c.action = Action::Repair;
@@ -6228,7 +6246,7 @@ fn without_usb_the_one_disk_holding_a_setup_is_used_and_two_are_never_guessed() 
     .unwrap_err()
     .to_string();
     assert!(error.contains("no mounted volume"), "{error}");
-    assert!(error.contains("`stela create`"), "{error}");
+    assert!(error.contains("`silicross create`"), "{error}");
     // One: its EFI partition, which holds the record, over its data volume.
     let one = host(vec![
         disk("disk0", &[("Linux", Some(&system))]),
@@ -6258,7 +6276,7 @@ fn without_usb_the_one_disk_holding_a_setup_is_used_and_two_are_never_guessed() 
     assert!(!error.contains(&esp.display().to_string()), "{error}");
     assert!(
         error.contains(&format!(
-            "such as `stela settings {}disk5`",
+            "such as `silicross settings {}disk5`",
             host::DISK_PREFIX
         )),
         "{error}"
@@ -6306,7 +6324,7 @@ fn a_stick_named_by_its_whole_disk_is_read_through_its_stela_volume() {
     let error = stick_volume(&f.host, Path::new("disk0"))
         .unwrap_err()
         .to_string();
-    assert!(error.contains("`stela create disk0`"), "{error}");
+    assert!(error.contains("`silicross create disk0`"), "{error}");
 }
 
 /// A setup whose record says Stela `release` (none before 0.4) made it.
@@ -6337,14 +6355,14 @@ fn a_stick_records_its_stela_version_and_an_update_brings_an_older_one_to_this_o
     let f = made_by(None);
     let status = rerun(&f, |c| c.action = Action::Status).unwrap();
     assert!(
-        status.contains("Stela          0.3 or older; this stela is"),
+        status.contains("Silicross      0.3 or older; this build is"),
         "{status}"
     );
     rerun(&f, |c| c.action = Action::UpdateStela).unwrap();
     assert_eq!(record(&f).release.as_deref(), Some(release::CURRENT));
     let status = rerun(&f, |c| c.action = Action::Status).unwrap();
     assert!(
-        status.contains(&format!("Stela          {}\n", release::CURRENT)),
+        status.contains(&format!("Silicross      {}\n", release::CURRENT)),
         "{status}"
     );
 }
@@ -6354,7 +6372,7 @@ fn an_older_stela_asks_before_it_changes_a_newer_stick_and_a_no_changes_nothing(
     let f = made_by(Some("99.0.0"));
     let status = rerun(&f, |c| c.action = Action::Status).unwrap();
     assert!(
-        status.contains("Stela          99.0.0, newer than this stela"),
+        status.contains("Silicross      99.0.0, newer than this build"),
         "{status}"
     );
     let before = (snapshot(&f.esp), snapshot(&stela_volume(&f)));
@@ -6380,7 +6398,7 @@ fn an_older_stela_asks_before_it_changes_a_newer_stick_and_a_no_changes_nothing(
             .unwrap_err()
             .to_string();
         assert!(
-            error.contains("newer than this stela") && error.contains("Add --yes"),
+            error.contains("newer than this build") && error.contains("Add --yes"),
             "{error}"
         );
         unchanged();
@@ -6397,7 +6415,7 @@ fn an_older_stela_asks_before_it_changes_a_newer_stick_and_a_no_changes_nothing(
         assert_eq!(error, "nothing was changed");
         assert!(
             no.transcript()
-                .contains("Stela 99.0.0, newer than this stela")
+                .contains("Stela 99.0.0, newer than this build")
         );
         unchanged();
     }
@@ -6410,7 +6428,7 @@ fn an_older_stela_asks_before_it_changes_a_newer_stick_and_a_no_changes_nothing(
         .unwrap_err()
         .to_string();
     assert!(
-        error.contains("newer than this stela") && error.contains("Add --yes"),
+        error.contains("newer than this build") && error.contains("Add --yes"),
         "{error}"
     );
     assert_eq!((snapshot(&f.esp), snapshot(&stela_volume(&f))), before);
@@ -6940,7 +6958,7 @@ fn erasing_a_stela_stick_names_the_command_that_keeps_it_for_its_state() {
     );
     result.unwrap();
     let update = format!(
-        "choose Quit and run `stela update {}disk5`.",
+        "choose Quit and run `silicross update {}disk5`.",
         host::DISK_PREFIX
     );
     assert_eq!(keep(&shown), update);
@@ -6952,7 +6970,7 @@ fn erasing_a_stela_stick_names_the_command_that_keeps_it_for_its_state() {
     let (shown, result, _) = plain_stela(&f, &["Start over", "Offline", "Quit"], &[]);
     result.unwrap();
     let repair = format!(
-        "choose Quit and run `stela repair {}disk5`.",
+        "choose Quit and run `silicross repair {}disk5`.",
         host::DISK_PREFIX
     );
     assert_eq!(keep(&shown), repair);
@@ -6962,13 +6980,16 @@ fn erasing_a_stela_stick_names_the_command_that_keeps_it_for_its_state() {
 fn journey_c_an_older_stick_offers_the_update_and_quit_changes_nothing() {
     let f = made_by(None);
     let before = stick_files(&f);
-    let question = format!("? Update this stick to Stela {}?", release::CURRENT);
+    let question = format!("? Update this stick to Silicross {}?", release::CURRENT);
     let (shown, result, done) = plain_stela(&f, &["Quit"], &[]);
     result.unwrap();
     assert!(done, "{shown}");
     assert!(shown.contains(&question), "{shown}");
     assert!(shown.contains("● Stela 0.3 or older · Offline"), "{shown}");
-    assert!(shown.contains("● Updates Stela on the stick"), "{shown}");
+    assert!(
+        shown.contains("● Updates the compatibility layer on the stick"),
+        "{shown}"
+    );
     assert!(shown.ends_with("■ Nothing was changed."), "{shown}");
     assert_eq!(stick_files(&f), before);
     // Update brings it to this Stela.
@@ -6986,7 +7007,7 @@ fn journey_d_a_newer_stick_is_left_alone() {
     result.unwrap();
     assert!(done, "{shown}");
     assert!(
-        shown.contains("▲ This stick has Stela 99.0.0, newer than this stela"),
+        shown.contains("▲ This stick has Stela 99.0.0, newer than this build"),
         "{shown}"
     );
     assert!(shown.ends_with("└ No problems found."), "{shown}");
@@ -6994,7 +7015,7 @@ fn journey_d_a_newer_stick_is_left_alone() {
     // says otherwise.
     let (text, due) = home::report(&home::sticks(&environment(&f.host)).unwrap());
     assert!(!due, "{text}");
-    assert!(text.contains("Download stela 99.0.0 or newer"), "{text}");
+    assert!(text.contains("Use silicross 99.0.0 or newer"), "{text}");
     assert!(!text.contains("Nothing to do"), "{text}");
     // Nothing that changes the stick is offered.
     assert!(!shown.contains("Update"), "{shown}");
@@ -7110,12 +7131,12 @@ fn repair_puts_back_a_missing_or_replaced_stela_efi_and_the_menu_offer_succeeds(
     result.unwrap();
     assert!(done, "{shown}");
     assert!(
-        shown.ends_with("└ Done. Check it any time with `stela status`."),
+        shown.ends_with("└ Done. Check it any time with `silicross status`."),
         "{shown}"
     );
     assert_eq!(fs::read(f.esp.join(LOADER_PATH)).unwrap(), installed);
     rerun(&f, |c| c.action = Action::Status).unwrap();
-    // Another file in its place: `stela repair` puts this stela's back.
+    // Another file in its place: `silicross repair` puts this stela's back.
     fs::write(f.esp.join(LOADER_PATH), b"not stela.efi").unwrap();
     let status = rerun(&f, |c| c.action = Action::Status)
         .unwrap_err()
@@ -7157,7 +7178,7 @@ fn journey_h_without_a_terminal_plain_stela_reports_and_fails_when_something_is_
     let (text, due) = home::report(&home::sticks(&environment(&f.host)).unwrap());
     assert!(due);
     assert!(text.contains("Stela 0.3 or older · Offline"), "{text}");
-    assert!(text.contains("Next: stela update\n"), "{text}");
+    assert!(text.contains("Next: silicross update\n"), "{text}");
     assert_eq!(stick_files(&f), before);
     // A healthy stick: nothing is due.
     let f = made_by(Some(release::CURRENT));
@@ -7176,7 +7197,7 @@ fn journey_h_without_a_terminal_plain_stela_reports_and_fails_when_something_is_
     // It is a command that runs without a terminal: the stick is typed back,
     // in words that confirm it.
     let command = format!(
-        "Next: stela create {}disk5 --confirm-disk ",
+        "Next: silicross create {}disk5 --confirm-disk ",
         host::DISK_PREFIX
     );
     let line = text
@@ -7285,7 +7306,7 @@ fn every_state_asks_with_other_choices_that_list_the_same_rows_where_they_apply(
     // An older stick: Update and Repair are there as well.
     let f = made_by(None);
     let rows = other(&f);
-    let update = format!("Update to Stela {}", release::CURRENT);
+    let update = format!("Update to Silicross {}", release::CURRENT);
     assert_eq!(rows[..2], [update.as_str(), "Repair"], "{rows:?}");
     ends_with(&rows, &common);
     // An Offline stick installs without a network: no network settings,
@@ -7409,7 +7430,7 @@ fn journey_settings_change_the_wifi_and_cancel_changes_nothing() {
     assert!(done, "{shown}");
     // The change closes as every change does.
     assert!(
-        shown.ends_with("└ Done. Check it any time with `stela status`."),
+        shown.ends_with("└ Done. Check it any time with `silicross status`."),
         "{shown}"
     );
     let saved = record(&f);
@@ -7430,7 +7451,7 @@ fn settings_without_a_terminal_and_without_a_setting_change_nothing() {
         error.starts_with("name a setting to change, such as --wifi SSID"),
         "{error}"
     );
-    assert!(error.contains("`stela settings` asks"), "{error}");
+    assert!(error.contains("`silicross settings` asks"), "{error}");
     assert_eq!(stick_files(&f), before);
 }
 
@@ -7512,7 +7533,7 @@ fn no_download_over_a_gigabyte_starts_without_its_question() {
     assert!(shown.contains("its size is not known yet"), "{shown}");
     assert!(shown.ends_with("■ Nothing was changed."), "{shown}");
     assert_eq!((snapshot(&f.esp), snapshot(&stela_volume(&f))), before);
-    // `stela repair` without a terminal needs --yes for it.
+    // `silicross repair` without a terminal needs --yes for it.
     let mut repair = update_request(&f, &f._dir.path().join("cache"));
     repair.action = Action::Repair;
     let error = repair
@@ -7559,7 +7580,7 @@ fn no_download_over_a_gigabyte_starts_without_its_question() {
     );
     assert!(!shown.contains("from Apple"), "{shown}");
     assert!(error.contains("asked for WholeImage"), "{error}");
-    // `stela repair` asks for it, and without a terminal needs --yes.
+    // `silicross repair` asks for it, and without a terminal needs --yes.
     let mut repair = update_request(&f, &f._dir.path().join("cache"));
     repair.action = Action::Repair;
     let error = repair
@@ -7680,7 +7701,7 @@ fn a_data_partition_out_of_reach_is_named_and_never_offered_a_repair() {
         shown.contains("STELA volume") && shown.contains("is not mounted"),
         "{shown}"
     );
-    // `stela status` and `stela repair` say the same and write nothing,
+    // `silicross status` and `silicross repair` say the same and write nothing,
     // above all not into the old mount's empty place.
     for repair in [false, true] {
         let action = || match repair {
@@ -7822,12 +7843,12 @@ fn a_stick_whose_record_cannot_be_read_is_never_taken_for_one_without_stela() {
     let (shown, result, _) = plain_stela(&f, &["Quit"], &[]);
     result.unwrap();
     assert!(
-        shown.contains("Stela 9.0.0, newer than this stela"),
+        shown.contains("Stela 9.0.0, newer than this build"),
         "{shown}"
     );
     assert!(!shown.contains("Erase"), "{shown}");
     let (text, due) = home::report(&home::sticks(&environment(&f.host)).unwrap());
-    assert!(!due && text.contains("Download stela 9.0.0"), "{text}");
+    assert!(!due && text.contains("Use silicross 9.0.0"), "{text}");
     // An EFI partition that cannot be mounted to look for a record.
     let mut f = fixture(64 * GIB, false);
     let usb = f
@@ -7840,7 +7861,7 @@ fn a_stick_whose_record_cannot_be_read_is_never_taken_for_one_without_stela() {
     let sticks = home::sticks(&environment(&f.host)).unwrap();
     let (text, _) = home::report(&sticks);
     assert!(text.contains("could not be mounted"), "{text}");
-    assert!(!text.contains("stela create"), "{text}");
+    assert!(!text.contains("silicross create"), "{text}");
 }
 
 #[test]
@@ -7921,7 +7942,7 @@ thread_local! {
 /// The command a user types for `action`.
 pub(super) fn command_of(action: &Action) -> &'static str {
     match action {
-        Action::Home => "stela",
+        Action::Home => "silicross",
         Action::Create => "create",
         Action::Status => "status",
         Action::Repair => "repair",
@@ -7946,7 +7967,7 @@ fn command_of_choice(label: &str) -> Option<&'static str> {
         "Finish it" | "Finish the create" | "Repair" => "repair",
         label if label.starts_with("Finish the switch to macOS") => "repair",
         "Update" => "update",
-        label if label.starts_with("Update to Stela") => "update",
+        label if label.starts_with("Update to Silicross") => "update",
         label if label.starts_with("Use macOS") => "update --macos",
         "Change Wi-Fi or network settings" => "settings",
         "Check every file" | "Show status" => "status",

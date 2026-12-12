@@ -2135,7 +2135,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "stela-cli"
+name = "silicross-cli"
 version = "0.5.0"
 dependencies = [
  "aes 0.8.4",
@@ -2217,7 +2217,7 @@ dependencies = [
  "hex",
  "serde",
  "serde_json",
- "stela-cli",
+ "silicross-cli",
  "stela-compiler",
  "stela-contracts",
  "stela-engine",
@@ -3084,7 +3084,7 @@ dependencies = [
  "sha2",
  "shlex",
  "smoltcp",
- "stela-cli",
+ "silicross-cli",
  "stela-compiler",
  "stela-contracts",
  "stela-drivers",

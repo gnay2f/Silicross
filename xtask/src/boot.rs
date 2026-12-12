@@ -4,7 +4,7 @@
 //! file, beside `\EFI\stela\stela.cfg` (the mount options) and
 //! `\EFI\stela\source.bin` (the system-mode guest image, when the run has
 //! one), and boots it with QEMU's edk2 firmware, as a PC's firmware boots the
-//! USB `stela create` prepares. By default the guest is Stela's system-mode
+//! USB `silicross create` prepares. By default the guest is Stela's system-mode
 //! test kernel.
 //!
 //! `--payload` runs install mode on a synthetic IPSW (no Apple bytes) split
@@ -179,7 +179,7 @@ pub struct Run {
     /// Have the restore host refuse a payload without recorded block
     /// hashes, which it would read whole before StartRestore: adds the
     /// mount's `--verify-on-read`. A USB image carries it in its install
-    /// entry (`stela create --verify-on-read`).
+    /// entry (`silicross create --verify-on-read`).
     #[arg(long, requires = "bundle")]
     verify_on_read: bool,
     /// Use QEMU's directory-backed FAT16 for a bundle that fits its
@@ -532,14 +532,14 @@ enum Gpu {
 fn build_for_boot(release: bool, diagnostics: bool, gpu: Gpu) -> Result<PathBuf> {
     let built = build_with_diagnostics(release, diagnostics, gpu)?;
     if matches!(gpu, Gpu::ExperimentalAmd) {
-        let image = built.with_file_name("stela-experimental-amd.efi");
+        let image = built.with_file_name("silicross-experimental-amd.efi");
         deploy_image(&built, &image)?;
         return Ok(image);
     }
     if !release {
         return Ok(built);
     }
-    let image = built.with_file_name("stela-deploy.efi");
+    let image = built.with_file_name("silicross-deploy.efi");
     deploy_image(&built, &image)?;
     Ok(image)
 }

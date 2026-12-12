@@ -285,7 +285,7 @@ impl Addressing {
 }
 
 /// The same addresses, hidden: a new installer takes DHCP's unless a
-/// script names them; `stela settings` changes them.
+/// script names them; `silicross settings` changes them.
 #[derive(Args)]
 struct HiddenAddressing {
     #[arg(long, value_name = "ADDRESS/PREFIX", value_parser = super::addresses::ipv4, hide = true)]
@@ -342,7 +342,7 @@ impl Machine {
     }
 }
 
-/// `stela create`.
+/// `silicross create`.
 #[derive(Args)]
 pub(crate) struct Create {
     /// The stick's whole disk (/dev/sdb, disk5 or PhysicalDrive2), which
@@ -481,7 +481,7 @@ impl Create {
     }
 }
 
-/// `stela update`.
+/// `silicross update`.
 #[derive(Args)]
 pub(crate) struct Update {
     #[command(flatten)]
@@ -519,7 +519,7 @@ impl Update {
     }
 }
 
-/// `stela repair`.
+/// `silicross repair`.
 #[derive(Args)]
 pub(crate) struct Repair {
     #[command(flatten)]
@@ -580,7 +580,7 @@ impl Repair {
     }
 }
 
-/// `stela status`.
+/// `silicross status`.
 #[derive(Args)]
 pub(crate) struct Status {
     #[command(flatten)]
@@ -590,7 +590,7 @@ pub(crate) struct Status {
     full: bool,
 }
 
-/// `stela settings`.
+/// `silicross settings`.
 #[derive(Args)]
 pub(crate) struct Settings {
     #[command(flatten)]
@@ -641,7 +641,7 @@ impl Settings {
     }
 }
 
-/// `stela log`.
+/// `silicross log`.
 #[derive(Args)]
 pub(crate) struct Log {
     /// One disk, volume, disk image or boot.log copy to read instead of

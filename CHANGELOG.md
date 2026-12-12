@@ -1,5 +1,11 @@
 # Changelog
 
+## Silicross rebrand
+
+- Continued Stela-AMD as Silicross in the existing repository, with a new project logo and updated attribution and compatibility documentation.
+- Renamed the host executable to `silicross`, its Cargo package to `silicross-cli`, and the deployable EFI build outputs to Silicross names.
+- Updated the guest utility's display name and icon. The established bundle identity, on-disk formats, EFI paths, and safety gates remain compatible.
+
 ## Initial public research snapshot
 
 Based on the Stela v0.5.0 source revision and the December 7, 2026 development checkpoint.

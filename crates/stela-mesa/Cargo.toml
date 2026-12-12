@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 license = "GPL-2.0-or-later AND MIT AND Apache-2.0 WITH LLVM-exception"
 description = "Mesa's NVK, NIR and NAK, linked into stela.efi"
-repository = "https://github.com/tylertms/Stela"
+repository = "https://github.com/gnay2f/Silicross"
 rust-version = "1.99"
 build = "build.rs"
 

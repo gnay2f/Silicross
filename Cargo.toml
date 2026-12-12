@@ -63,7 +63,7 @@ resolver = "2"
 version = "0.5.0"
 edition = "2024"
 license = "GPL-2.0-or-later"
-repository = "https://github.com/tylertms/Stela"
+repository = "https://github.com/gnay2f/Silicross"
 rust-version = "1.99"
 
 [workspace.dependencies]
@@ -89,7 +89,7 @@ stela-soc = { path = "crates/stela-soc" }
 stela-runtime = { path = "crates/stela-runtime" }
 stela-tls = { path = "crates/stela-tls" }
 stela-loader = { path = "crates/stela-loader" }
-stela-cli = { path = "crates/stela-cli" }
+stela-cli = { package = "silicross-cli", path = "crates/stela-cli" }
 stela-gpu-maintenance = { path = "crates/stela-gpu-maintenance" }
 
 [workspace.lints.rust]

@@ -1,5 +1,5 @@
 //! The create wizard: the questions that make an installer on a stick plain
-//! `stela` or `stela create` chose, asked through [`Ui`] so tests script
+//! `silicross` or `silicross create` chose, asked through [`Ui`] so tests script
 //! them. Only real choices are asked: the installer always (Offline shown
 //! unavailable with its reason where it cannot be made), and Wi-Fi for an
 //! Online installer. The macOS version is the newest tested one and the
@@ -48,10 +48,10 @@ impl Usb {
             .disks()?
             .into_iter()
             .find(|d| d.identifier == self.id)
-            .context("the chosen stick was disconnected; run stela again")?;
+            .context("the chosen stick was disconnected; run silicross again")?;
         ensure!(
             disk.erasable() && *self == Self::from_disk(&disk, host),
-            "the chosen stick changed; run stela again and choose it again"
+            "the chosen stick changed; run silicross again and choose it again"
         );
         Ok(())
     }
@@ -218,7 +218,7 @@ pub(super) fn configure(
     let ui = environment.ui;
     ensure!(
         ui.interactive(),
-        "making an installer step by step needs a terminal; scripts run `stela create STICK \
+        "making an installer step by step needs a terminal; scripts run `silicross create STICK \
          --confirm-disk SIZE`"
     );
     match ask(environment, command, stick) {

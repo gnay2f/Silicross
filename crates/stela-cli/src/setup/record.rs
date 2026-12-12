@@ -502,7 +502,7 @@ pub(super) fn read_record(environment: &Environment<'_>, usb: &Path) -> Result<R
     let path = esp.join(RECORD);
     ensure!(
         path.is_file(),
-        "{} holds no Stela setup: make an installer on the stick with `stela create`",
+        "{} holds no Stela setup: make an installer on the stick with `silicross create`",
         usb.display()
     );
     let header: serde_json::Value = stela_engine::read_json(&path)
@@ -515,7 +515,7 @@ pub(super) fn read_record(environment: &Environment<'_>, usb: &Path) -> Result<R
     ensure!(
         schema == u64::from(RECORD_SCHEMA),
         "this stick was made by a stela too old for this one to read. Start over with \
-         `stela create` on the stick's whole disk, which erases it"
+         `silicross create` on the stick's whole disk, which erases it"
     );
     let mut value = header;
     // A data partition out of reach is reported as that: the record's old
@@ -533,7 +533,7 @@ pub(super) fn read_record(environment: &Environment<'_>, usb: &Path) -> Result<R
         .with_context(|| format!("cannot read setup record {}", path.display()))?;
     ensure!(
         !record.installs.is_empty(),
-        "this stick's setup names no install. Start over with `stela create` on the stick's \
+        "this stick's setup names no install. Start over with `silicross create` on the stick's \
          whole disk, which erases it"
     );
     Ok(record)

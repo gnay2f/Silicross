@@ -182,7 +182,7 @@ pub(super) enum Role {
 }
 
 /// Where a command that changes the PC's own disk works.
-const ON_THE_PC: &str = "run stela on the PC itself, for example from a Linux live USB, with \
+const ON_THE_PC: &str = "run silicross on the PC itself, for example from a Linux live USB, with \
     that disk connected";
 
 /// The partition identifier that is still `disk`'s partition in `role`:

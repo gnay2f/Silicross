@@ -60,7 +60,7 @@
     "reason": "requires original J314s and a fresh default-first-P prepared DT"
   },
   {
-    "package": "stela-cli",
+    "package": "silicross-cli",
     "test": "native_stream_authentication_benchmark",
     "source": "crates/stela-cli/src/restore/aea/benchmark.rs",
     "kind": "oracle",
@@ -74,7 +74,7 @@
     ]
   },
   {
-    "package": "stela-cli",
+    "package": "silicross-cli",
     "test": "vendor_provisioning_binds_pins_and_notices",
     "source": "crates/stela-cli/src/setup/firmware.rs",
     "kind": "oracle",
@@ -85,7 +85,7 @@
     ]
   },
   {
-    "package": "stela-cli",
+    "package": "silicross-cli",
     "test": "nvidia_570_211_01_live_provisioning_matches_recipe_pins",
     "source": "crates/stela-cli/src/setup/firmware.rs",
     "kind": "oracle",

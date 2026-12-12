@@ -145,7 +145,7 @@ fn check_model(models: &[(&str, &str)], model: &str) -> Result<()> {
 const RECORD: &str = "EFI/stela/setup.json";
 /// A margin so no volume is filled to its last byte.
 pub(super) const MARGIN: u64 = 64 * 1024 * 1024;
-/// The boot loader `stela create` installs: `stela.efi` itself.
+/// The boot loader `silicross create` installs: `stela.efi` itself.
 pub(super) const LOADER_PATH: &str = efi::LOADER;
 /// The startup choices beside `stela.cfg`.
 const CHOICES_PATH: &str = "EFI/stela/choices.cfg";
@@ -221,7 +221,7 @@ impl Drop for Mounted<'_> {
     }
 }
 
-/// `stela {words}` in backticks, as a user types it, with the stick at
+/// `silicross {words}` in backticks, as a user types it, with the stick at
 /// `usb` only when several sticks hold Stela: the shortest command that
 /// works.
 fn fix(usb: &Path, words: &str) -> String {
@@ -230,15 +230,15 @@ fn fix(usb: &Path, words: &str) -> String {
             let stick = NAMED
                 .with_borrow(Clone::clone)
                 .unwrap_or_else(|| usb.display().to_string());
-            format!("`stela {words} {}`", quoted(&stick))
+            format!("`silicross {words} {}`", quoted(&stick))
         }
-        false => format!("`stela {words}`"),
+        false => format!("`silicross {words}`"),
     }
 }
 
 /// How a message says to start over: the hidden `uninstall` is never
 /// suggested.
-const START_OVER: &str = "start over with `stela create` on the stick's whole disk, which \
+const START_OVER: &str = "start over with `silicross create` on the stick's whole disk, which \
     erases it";
 
 /// `word` as a shell takes it as one argument.
@@ -254,7 +254,7 @@ fn quoted(word: &str) -> String {
 fn interrupted_text(usb: &Path) -> String {
     format!(
         "the create on this stick stopped part way: {} finishes it. To start over, make a new \
-         installer on the stick with `stela create`",
+         installer on the stick with `silicross create`",
         fix(usb, "repair")
     )
 }
@@ -864,7 +864,7 @@ fn stick_volume(host: &dyn Host, stick: &Path) -> Result<PathBuf> {
     setup_volume(&disk).with_context(|| {
         format!(
             "no mounted volume of {} ({}) holds Stela: mount its {} volume, or make an \
-             installer on it with `stela create {}`",
+             installer on it with `silicross create {}`",
             disk.identifier,
             disk.name,
             create::USB_VOLUME,
@@ -886,14 +886,14 @@ fn command_words(action: &Action) -> &'static str {
 
 /// The USB of the one disk that holds a setup ([`find_setups`]), with the
 /// disk it is on. None or several are an error that lists them, naming
-/// `stela {words}` with a stick; stela never guesses between two.
+/// `silicross {words}` with a stick; stela never guesses between two.
 fn choose_setup(host: &dyn Host, words: &str) -> Result<(PathBuf, String)> {
     let found = find_setups(host)?;
     match found.as_slice() {
         [one] => Ok(one.clone()),
         [] => bail!(
             "no mounted volume on this computer holds Stela: plug in the stick and mount its \
-             STELA volume, or make an installer with `stela create`"
+             STELA volume, or make an installer with `silicross create`"
         ),
         several => {
             let list: String = several
@@ -903,7 +903,7 @@ fn choose_setup(host: &dyn Host, words: &str) -> Result<(PathBuf, String)> {
             let first = several[0].1.split(" (").next().unwrap_or_default();
             bail!(
                 "{} sticks hold Stela:\n{list}Name the one to use after the command, such as \
-                 `stela {words} {}`",
+                 `silicross {words} {}`",
                 several.len(),
                 quoted(first)
             )
@@ -1112,7 +1112,7 @@ impl Request {
             Action::Create if wizard => {
                 ensure!(
                     asks,
-                    "name the stick to erase without a terminal: stela create {} --confirm-disk \
+                    "name the stick to erase without a terminal: silicross create {} --confirm-disk \
                      SIZE",
                     host::DISK_EXAMPLE
                 );
@@ -1136,7 +1136,7 @@ impl Request {
                 }
                 return create_installer(environment, self);
             }
-            // Plain `stela settings` on a terminal asks for each setting.
+            // Plain `silicross settings` on a terminal asks for each setting.
             Action::Configure if asks && !settings::named(&self) => {
                 let record = read_record(environment, &self.usb)?;
                 if !settings::ask(environment, &mut self, Some(&record))? {
@@ -1591,7 +1591,7 @@ fn locate_esp(host: &dyn Host, usb: &Path) -> Result<PathBuf> {
             })?,
         },
         None => bail!(
-            "{} is on a disk without an EFI partition. `stela create` erases a stick into one \
+            "{} is on a disk without an EFI partition. `silicross create` erases a stick into one \
              when given its whole disk (such as {}), which deletes everything on it.",
             usb.display(),
             host::DISK_EXAMPLE

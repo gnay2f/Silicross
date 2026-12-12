@@ -711,12 +711,12 @@ pub(super) fn status(environment: &Environment<'_>, usb: &Path, full: bool) -> R
         problems: Vec::new(),
         usb: usb.to_path_buf(),
     };
-    let _ = writeln!(report.text, "Stela stick {}:", usb.display());
+    let _ = writeln!(report.text, "Silicross stick {}:", usb.display());
     if !record.complete {
         report.problem(interrupted_text(usb));
     }
     report.line("model", &record.model);
-    report.line("Stela", super::release::describe(&record));
+    report.line("Silicross", super::release::describe(&record));
     report.line("macOS", super::home::macos_name(&record.build));
     report.line(
         "Wi-Fi",
@@ -836,7 +836,7 @@ fn repair_steps(environment: &Environment<'_>, command: &Request) -> Result<Stri
     // finishes it as an update (`Request::dispatch`).
     debug_assert!(record.replacing.is_none());
     let esp = record.esp.clone();
-    let mut text = String::from("Stela repair:\n");
+    let mut text = String::from("Silicross repair:\n");
     text.push_str(&device_skips(&esp, command.dry_run)?);
     let Ok(tool) = fs::read(esp.join(LOADER_PATH)) else {
         bail!(

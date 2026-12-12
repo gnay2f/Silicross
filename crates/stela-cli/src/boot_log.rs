@@ -1,4 +1,4 @@
-//! `stela log`: the boot logs `stela.efi` keeps. Every boot writes the
+//! `silicross log`: the boot logs `stela.efi` keeps. Every boot writes the
 //! USB's own log, [`crate::efi::BOOT_LOG`] on the stick's EFI partition, from
 //! its first line; an install keeps another on its machine-state partition
 //! (`stela_runtime::pc::boot_log`), at the partition's start, or in the tail
@@ -11,7 +11,7 @@
 //! hold no log, the system disks too. FILE is a whole-disk image or device,
 //! a raw partition, or a copy of the `boot.log` file itself. The hidden
 //! `--partition`, `--offset` and `--in-target` name one machine-state place
-//! instead. `stela log STICK` reads the same places of a stick.
+//! instead. `silicross log STICK` reads the same places of a stick.
 use crate::setup::host::{self, Disk, Host};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use std::{
@@ -48,7 +48,7 @@ pub(crate) struct Place {
     pub(crate) in_target: bool,
 }
 
-/// `stela log`: the logs of a whole-disk image or device, a raw partition
+/// `silicross log`: the logs of a whole-disk image or device, a raw partition
 /// or a copied boot.log (`file`), or of every disk of this computer.
 pub(crate) struct BootLog {
     pub(crate) file: Option<PathBuf>,
@@ -195,7 +195,7 @@ fn saved(count: usize, path: &Path, replaced: bool) -> String {
     }
 }
 
-/// Where `stela log` saves the logs on a terminal: `log.txt` in this
+/// Where `silicross log` saves the logs on a terminal: `log.txt` in this
 /// folder, the one file every hint asks to attach.
 pub(crate) fn default_output() -> PathBuf {
     PathBuf::from("log.txt")
@@ -612,7 +612,7 @@ pub(crate) fn summary(log: &Log) -> String {
 
 /// End every device skip the stick's boot log at `path` holds (`pc::device_starts`):
 /// the functions an earlier boot did not finish starting, which later boots
-/// skip until `by` (`stela repair` or `stela update`) clears them.
+/// skip until `by` (`silicross repair` or `silicross update`) clears them.
 /// The functions it named, for the report; none when the log names none or
 /// cannot be read, which leaves nothing to clear. A dry run changes nothing.
 pub(crate) fn clear_device_skips(path: &Path, by: &str, dry_run: bool) -> Result<Vec<String>> {
@@ -863,7 +863,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// `stela repair` and `stela update` end every skip the stick's log
+    /// `silicross repair` and `silicross update` end every skip the stick's log
     /// holds, in place, and a dry run changes nothing.
     #[test]
     fn clearing_device_skips_ends_them_in_place() {

@@ -1,5 +1,5 @@
 //! With `STELA_EFI` naming a built `stela.efi`, as `cargo xtask dist`
-//! sets it, `stela` embeds that image for setup to install (the
+//! sets it, `silicross` embeds that image for setup to install (the
 //! `stela_boot_image` cfg); without it setup takes `--efi FILE`.
 use std::{env, fs, path::PathBuf};
 

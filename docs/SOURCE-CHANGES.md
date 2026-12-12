@@ -135,3 +135,7 @@ The Stela-AMD publication prepared the public README, project policies, issue fo
 The follow-up applied rustfmt to `crates/stela-drivers/src/usb/xhci/quirks.rs`, `crates/stela-boot/src/engine/gpu/before.rs` and `crates/stela-boot/src/engine/network.rs` on the same date.
 It also documented the intentional non-string JSON comparison in `xtask/src/gpu/radv_archive.rs` for Clippy.
 In `crates/stela-boot-core/src/dma_handoff.rs`, the follow-up reads each already-validated XSDT entry as a fixed eight-byte array.
+
+## Silicross rebrand on December 12, 2026
+
+The Silicross rebrand updated public documentation, Cargo metadata, CLI presentation, the names of deployable EFI artifacts, guest UI branding and CI. The original Stela logo files remain for attribution and history. The original Silicross SVG in `assets/silicross.svg` is the source for the guest app's raster icon. The existing package, firmware and guest compatibility identifiers are documented in the [build guide](BUILD.md#cli-and-artifact-names).

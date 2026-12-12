@@ -284,8 +284,8 @@ pub(super) fn locate(
     bail!(
         "macOS and its boot files go on a FAT32 partition of the stick, and {usb} has none \
          stela can use:\n{reasons}stela does not repartition the stick: add a FAT32 partition of \
-         at least 30 GB with a disk utility, mount it, and run stela again. Or erase the stick \
-         with `stela create` on its whole disk."
+         at least 30 GB with a disk utility, mount it, and run silicross again. Or erase the stick \
+         with `silicross create` on its whole disk."
     )
 }
 

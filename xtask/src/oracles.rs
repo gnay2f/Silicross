@@ -690,6 +690,8 @@ mod tests {
             let text = fs::read_to_string(tools::root().join(file)).unwrap();
             let package = if file.starts_with("xtask/") || file.starts_with("crates/stela-boot/") {
                 "xtask"
+            } else if file.starts_with("crates/stela-cli/") {
+                "silicross-cli"
             } else {
                 file.split('/').nth(1).unwrap()
             };

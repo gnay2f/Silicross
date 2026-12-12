@@ -1,5 +1,5 @@
-//! The `stela` command line makes and maintains the USB stick that boots
-//! Stela to install macOS on a PC, and reads its boot logs. Research and
+//! The `silicross` command line inspects and maintains compatibility-layer
+//! media and reads its boot logs. Research and
 //! development commands belong to `stela-dev`, which uses this library's
 //! boot-bundle and restore-image tools.
 use clap::Parser;
@@ -23,10 +23,10 @@ fn examples() -> String {
     let disk = setup::host::DISK_EXAMPLE;
     format!(
         "Examples:
-  stela                 Choose what to do, step by step
-  stela update          Update the plugged-in stick
-  stela log             Save the boot logs to log.txt
-  stela create {disk} --confirm-disk 64.0GB --installer offline"
+  silicross             Choose what to do, step by step
+  silicross update      Update the plugged-in stick
+  silicross log         Save the boot logs to log.txt
+  silicross create {disk} --confirm-disk 64.0GB --installer offline"
     )
 }
 
@@ -38,7 +38,7 @@ fn help_template() -> String {
 
 {{usage-heading}} {{usage}}
 
-Run stela without a command to see the plugged-in sticks and choose what
+Run silicross without a command to see the plugged-in sticks and choose what
 to do next.
 
 Commands:
@@ -52,14 +52,14 @@ Options:
     )
 }
 
-const ABOUT: &str = "Make and maintain the USB stick that installs macOS on a PC with Stela";
+const ABOUT: &str = "Silicross reads boot logs and maintains compatibility-layer media";
 
 #[derive(Parser)]
 #[command(
-    name = "stela",
+    name = "silicross",
     version,
     about = ABOUT,
-    override_usage = "stela [COMMAND [STICK]] [OPTIONS]",
+    override_usage = "silicross [COMMAND [STICK]] [OPTIONS]",
     help_template = help_template(),
     after_help = examples(),
 )]
@@ -98,14 +98,14 @@ fn replaced(words: &[std::ffi::OsString]) -> Option<String> {
         && ["setup", "boot-log", "configure"].contains(&first.as_ref())
     {
         return Some(format!(
-            "stela {first} was replaced in 0.4: run stela, or see stela --help"
+            "stela {first} was replaced in 0.4: run silicross, or see silicross --help"
         ));
     }
     words
         .iter()
         .any(|word| *word == "--usb" || word.starts_with("--usb="))
         .then(|| {
-            "--usb was replaced in 0.4: name the stick after the command, or see stela --help"
+            "--usb was replaced in 0.4: name the stick after the command, or see silicross --help"
                 .into()
         })
 }
@@ -192,7 +192,7 @@ mod tests {
             &["configure", "--wifi", "Home"],
         ] {
             let text = said(words).unwrap();
-            assert!(text.ends_with("was replaced in 0.4: run stela, or see stela --help"));
+            assert!(text.ends_with("was replaced in 0.4: run silicross, or see silicross --help"));
         }
         assert!(
             said(&["status", "--usb", "/Volumes/STELA"])
@@ -211,7 +211,7 @@ mod tests {
     }
 
     pub(crate) fn parse(words: &[&str]) -> Result<setup::Request, clap::Error> {
-        Cli::try_parse_from(std::iter::once("stela").chain(words.iter().copied()))?.request()
+        Cli::try_parse_from(std::iter::once("silicross").chain(words.iter().copied()))?.request()
     }
 
     #[test]
@@ -238,6 +238,7 @@ mod tests {
             "{help}"
         );
         assert!(help.starts_with(ABOUT), "{help}");
+        assert!(help.contains("silicross [COMMAND [STICK]]"), "{help}");
         Cli::command().debug_assert();
     }
 

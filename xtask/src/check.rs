@@ -46,7 +46,7 @@ const CROSS: [(&str, &[&str]); 3] = [
     ),
     (
         "x86_64-pc-windows-msvc",
-        &["--all-targets", "-p", "stela-cli"],
+        &["--all-targets", "-p", "silicross-cli"],
     ),
     // Keep the ARM maintenance executable independent of the x86 engine.
     (

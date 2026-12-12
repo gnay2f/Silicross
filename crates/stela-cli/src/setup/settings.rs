@@ -1,4 +1,4 @@
-//! `stela settings` without options on a terminal: ask for the Wi-Fi and
+//! `silicross settings` without options on a terminal: ask for the Wi-Fi and
 //! the network addresses an install that downloads macOS uses, starting
 //! from what the stick has, and change only what the answers change.
 use super::{Environment, Record, Request, addresses, ui, wizard};

@@ -83,7 +83,7 @@ impl Stick {
             State::Empty => "no Stela on it".into(),
             State::Interrupted => "a create stopped part way".into(),
             State::Replacing(_) => format!("{}, a macOS switch stopped part way", stela()),
-            State::Newer(version) => format!("Stela {version}, newer than this stela"),
+            State::Newer(version) => format!("Stela {version}, newer than this build"),
             State::Older => format!("{}, update available", stela()),
             State::Damaged(_) => format!("{}, needs repair", stela()),
             State::Healthy => stela(),
@@ -119,13 +119,17 @@ impl Stick {
             State::Empty if self.disk.bytes < NETWORK_MIN => None,
             // Without a terminal, erasing needs the stick typed back.
             State::Empty => Some(format!(
-                "stela create {} --confirm-disk {}",
+                "silicross create {} --confirm-disk {}",
                 self.path(),
                 host::size_text(self.disk.bytes).replace(' ', "")
             )),
             _ => self.due().map(|action| match several {
-                true => format!("stela {} {}", super::command_words(&action), self.path()),
-                false => format!("stela {}", super::command_words(&action)),
+                true => format!(
+                    "silicross {} {}",
+                    super::command_words(&action),
+                    self.path()
+                ),
+                false => format!("silicross {}", super::command_words(&action)),
             }),
         }
     }
@@ -298,12 +302,12 @@ pub(super) fn report(sticks: &[Stick]) -> (String, bool) {
             State::Newer(version) => {
                 let _ = writeln!(
                     text,
-                    "  This stela is {}. Download stela {version} or newer to change this stick.",
+                    "  This Silicross build is {}. Use silicross {version} or newer to change this stick.",
                     release::CURRENT
                 );
             }
             State::Older => {
-                let _ = writeln!(text, "  This stela is {}.", release::CURRENT);
+                let _ = writeln!(text, "  This Silicross build is {}.", release::CURRENT);
             }
             State::Damaged(problems) => {
                 for problem in problems {
@@ -345,7 +349,7 @@ pub(super) fn run(environment: &Environment<'_>, request: Request) -> Result<()>
             return Ok(());
         }
         // `--yes` accepts what is due: each stick's command runs as
-        // `stela update --yes` or `stela repair --yes` would.
+        // `silicross update --yes` or `silicross repair --yes` would.
         if !request.yes {
             return Err(Due.into());
         }
@@ -356,7 +360,7 @@ pub(super) fn run(environment: &Environment<'_>, request: Request) -> Result<()>
         }
         return Ok(());
     }
-    ui.intro(&format!("Stela {}", release::CURRENT))?;
+    ui.intro(&format!("Silicross {}", release::CURRENT))?;
     match look(environment, request) {
         // Escape at a question stops there; what ran before it stays done.
         Err(error) if super::ui::cancelled(&error) => ui.cancel("Stopped."),
@@ -577,7 +581,7 @@ fn row(choice: Choice, stick: &Stick, offers: &Offers, first: bool) -> super::wi
         }
         Choice::Update if first => ("Update".into(), ""),
         Choice::Update => (
-            format!("Update to Stela {}", release::CURRENT),
+            format!("Update to Silicross {}", release::CURRENT),
             offers.update.as_str(),
         ),
         Choice::Repair => (
@@ -678,7 +682,7 @@ fn act(environment: &Environment<'_>, request: Request, stick: Stick) -> Result<
         }
         State::Newer(version) => {
             ui.warning(&format!(
-                "This stick has Stela {version}, newer than this stela ({}). Download stela \
+                "This stick has Stela {version}, newer than this build ({}). Use silicross \
                  {version} or newer to change it.",
                 release::CURRENT
             ))?;
@@ -687,7 +691,7 @@ fn act(environment: &Environment<'_>, request: Request, stick: Stick) -> Result<
         State::Older => {
             ui.info(&offers.update)?;
             first(
-                &format!("Update this stick to Stela {}?", release::CURRENT),
+                &format!("Update this stick to Silicross {}?", release::CURRENT),
                 &[Choice::Update],
             )?
         }
@@ -802,11 +806,12 @@ fn update_text(environment: &Environment<'_>, record: Option<&Record>) -> String
             sources::locate(environment, &lookup).ok()
         });
     match download {
-        None => "Updates Stela on the stick; its boot files stay.".into(),
+        None => "Updates the compatibility layer on the stick; its boot files stay.".into(),
         Some(source) => match sources::download_bytes(&source) {
-            0 => "Updates Stela on the stick and prepares the boot files again.".into(),
+            0 => "Updates the compatibility layer on the stick and prepares the boot files again."
+                .into(),
             bytes => format!(
-                "Updates Stela on the stick and prepares the boot files again (downloads {}).",
+                "Updates the compatibility layer on the stick and prepares the boot files again (downloads {}).",
                 host::size_text(bytes)
             ),
         },
@@ -894,7 +899,7 @@ fn macos_text(environment: &Environment<'_>, record: &Record, build: &str) -> Ma
 
 /// Switch the stick to `build`: when the question that offered it named
 /// what it downloads and removes (`named`), the switch asks nothing more;
-/// otherwise it asks as `stela update --macos` does.
+/// otherwise it asks as `silicross update --macos` does.
 fn change_macos(
     environment: &Environment<'_>,
     request: &Request,
@@ -943,7 +948,7 @@ pub(super) fn perform(environment: &Environment<'_>, request: Request) -> Result
 }
 
 /// How a run that changed the stick closes.
-const DONE: &str = "Done. Check it any time with `stela status`.";
+const DONE: &str = "Done. Check it any time with `silicross status`.";
 
 /// Run `request` and show what it did, or save it to the request's output
 /// file; and the line that closes the run: where the file went, what

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Silicross</title>
+  <rect width="96" height="96" rx="22" fill="#101B2D"/>
+  <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 65h12l7-9m14-16 7-9h12" stroke="#BDA5FF"/>
+    <path d="M22 31h12l28 34h12" stroke="#55E1D2"/>
+  </g>
+</svg>

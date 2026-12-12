@@ -443,7 +443,7 @@ impl Resume {
         if !differences.is_empty() {
             bail!(
                 "this stick holds a create that stopped and differs from this one: {}. Finish it \
-                 with {}, or start over with `stela create` on the stick's whole disk, which \
+                 with {}, or start over with `silicross create` on the stick's whole disk, which \
                  erases it",
                 differences.join(", "),
                 super::fix(&command.usb, "repair")

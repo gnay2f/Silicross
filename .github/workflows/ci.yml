@@ -1,5 +1,5 @@
 # What a push to main or a pull request must pass: the format of every crate,
-# and the lint and unit tests of the stela command on Linux, Windows and macOS.
+# and the lint and unit tests of the silicross command on Linux, Windows and macOS.
 # None needs a built stela.efi: build.rs only embeds one when STELA_EFI names
 # it, so this stays far cheaper than the release workflow.
 name: ci
@@ -102,7 +102,20 @@ jobs:
           clang --version | head -1
 
       - name: Clippy
-        run: cargo clippy --locked -p stela-cli --all-targets -- -D warnings
+        run: cargo clippy --locked -p silicross-cli --all-targets -- -D warnings
 
       - name: Test
-        run: cargo test --locked -p stela-cli --lib
+        run: cargo test --locked -p silicross-cli --lib
+
+      - name: Verify CLI identity
+        run: |
+          version="$(cargo run --quiet --locked -p silicross-cli -- --version)"
+          [[ "$version" == "silicross "* ]]
+
+      - name: Build the rebranded guest app
+        if: runner.os == 'macOS'
+        run: |
+          STELA_APP_ARCH="$(uname -m)" bash guest/stela-app/build.sh
+          apps=(target/stela-app/package.*/Stela.app)
+          name="$(plutil -extract CFBundleDisplayName raw -o - "${apps[0]}/Contents/Info.plist")"
+          test "$name" = Silicross
