@@ -386,13 +386,24 @@ mod tests {
             assert!(!profile.reset_on_resume);
             assert!(!profile.renesas_stale_high);
             assert!(!profile.no_soft_retry);
-            assert_eq!(streams::pci_policy(&mut f).unwrap(), streams::Policy::Standard);
+            assert_eq!(
+                streams::pci_policy(&mut f).unwrap(),
+                streams::Policy::Standard
+            );
             let dma = dma::Profile::pci(0x1022, device);
             assert_eq!(dma, dma::Profile::SPEC);
             assert_eq!(dma.reset_settle_us(), 0);
             assert_eq!(dma.capabilities(true).maximum(), u64::MAX);
             assert_eq!(dma.capabilities(false).maximum(), u64::from(u32::MAX));
-            assert!(after_reset(&mut f, Clock { ticks_per_microsecond: 1 }).is_ok());
+            assert!(
+                after_reset(
+                    &mut f,
+                    Clock {
+                        ticks_per_microsecond: 1
+                    }
+                )
+                .is_ok()
+            );
             assert!(f.config().writes.is_empty());
         }
         // Negative controls: vanished PCI function (0xffff_ffff) is rejected both at

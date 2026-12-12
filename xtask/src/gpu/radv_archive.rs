@@ -77,6 +77,10 @@ fn generated_config(directory: &Path, identity: &RadvBuildIdentity, id: &str) ->
         let value = actual
             .get(name)
             .with_context(|| format!("Meson did not report {name}"))?;
+        #[expect(
+            clippy::cmp_owned,
+            reason = "Meson non-string values use JSON spelling"
+        )]
         let matches = match value {
             Value::Array(values) => values.iter().map(Value::as_str).eq(expected
                 .split(',')

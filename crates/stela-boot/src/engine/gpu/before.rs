@@ -305,11 +305,8 @@ fn video_bios_table(
 /// The files amdgpu asks for on the AMD GPU with PCI device ID `device`.
 fn amdgpu_files(device: u16) -> Result<Inventory, ServiceError> {
     let mut inventory = Inventory::default();
-    stela_loader::host_firmware::recipes::require_amdgpu(&mut inventory, device).map_err(|_| {
-        ServiceError::Refused(
-            "the GPU has no pinned amdgpu firmware recipe",
-        )
-    })?;
+    stela_loader::host_firmware::recipes::require_amdgpu(&mut inventory, device)
+        .map_err(|_| ServiceError::Refused("the GPU has no pinned amdgpu firmware recipe"))?;
     Ok(inventory)
 }
 

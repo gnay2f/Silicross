@@ -131,3 +131,7 @@ Stela-AMD modified the files listed below on the given dates. The snapshot is ba
 ## Snapshot preparation on December 12, 2026
 
 The Stela-AMD publication prepared the public README, project policies, issue forms, build documentation and ignore rules. It omitted the private engineering records, local helper scripts and upstream binary release workflow from the snapshot. It also removed the redundant PEM copies of the synthetic test private keys and their entries in `crates/stela-tls/tests/fixtures/certificate-fixtures.json`. The DER versions used by the loopback suites are still present.
+
+The follow-up applied rustfmt to `crates/stela-drivers/src/usb/xhci/quirks.rs`, `crates/stela-boot/src/engine/gpu/before.rs` and `crates/stela-boot/src/engine/network.rs` on the same date.
+It also documented the intentional non-string JSON comparison in `xtask/src/gpu/radv_archive.rs` for Clippy.
+In `crates/stela-boot-core/src/dma_handoff.rs`, the follow-up reads each already-validated XSDT entry as a fixed eight-byte array.

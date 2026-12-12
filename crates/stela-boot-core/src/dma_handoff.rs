@@ -73,8 +73,8 @@ pub fn verify(
         return Err(Refusal::RootTable);
     }
     let mut unit_table = None;
-    for entry in directory[HEADER..].chunks_exact(8) {
-        let address = u64::from_le_bytes(entry.try_into().unwrap());
+    for entry in directory[HEADER..].as_chunks::<8>().0 {
+        let address = u64::from_le_bytes(*entry);
         read(address, &mut header)?;
         if !matches!(&header[..4], b"IVRS" | b"DMAR") {
             continue;
