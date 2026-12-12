@@ -1,0 +1,24 @@
+# Stela-AMD
+
+Stela-AMD is an independent research continuation of [Stela](https://github.com/tylertms/Stela), an experimental UEFI-based Apple Silicon compatibility layer for x86-64 PCs. The AMD work focuses on RDNA 3, especially the Phoenix2 Radeon 740M (GFX1103) in the Ryzen Z1 ASUS ROG Ally. It studies what would be needed to run a translated guest with AMD graphics, display and USB services.
+
+> [!WARNING]
+> **Physical execution is unsupported.** Keep this snapshot to unprivileged host tests and isolated virtual machines. Do not boot its EFI applications on physical hardware or change firmware, Secure Boot, IOMMU, or storage configuration. See the [hardware boundaries](SECURITY.md#hardware-safety).
+
+| Area | Current status |
+| --- | --- |
+| UEFI and CPU translation | Source implements a 64-bit UEFI loader, an arm64e-to-x86-64 translator and an Apple Silicon platform model. The full runtime refuses an unproven DMA handoff before exiting firmware boot services. |
+| Phoenix2 enablement | Firmware length and SHA-256 checks, GPU feature gating and Radeon 740M compatibility code are implemented. Vendor firmware is obtained separately under vendor terms. |
+| RDNA 3 and shader research | The experimental AMDGPU and Mesa RADV build path includes archive identity checks. Hosted research exercised a synthetic AIR-to-NIR corpus and GFX1103 ACO wave32 and wave64 code generation. Physical Stela GPU submission and guest Metal acceleration remain unqualified. |
+| ASUS ROG Ally development | Earlier work exercised host Vulkan through Fedora's installed driver, isolated OVMF discovery and hosted Phoenix2 xHCI and AX88179 USB Ethernet fixtures. Ally display integration remains on hold. Physical USB and guest networking on the device are unqualified. |
+| Native runtime | Continuous DMA ownership across firmware exit remains unimplemented for AMD-Vi and Intel VT-d. Physical GPU takeover, display, accelerated graphics and end-to-end macOS boot are unsupported by this snapshot. |
+
+The UEFI loader uses firmware services for early discovery and hands off to a freestanding runtime only after platform admission. The runtime models guest devices and integrates Linux driver code with native memory, interrupt and DMA services. The guest graphics research translates AIR to Mesa NIR and uses RADV/ACO for AMD code generation. See the [architecture and build guide](docs/BUILD.md).
+
+- [Build and test](docs/BUILD.md)
+- [Contribute](CONTRIBUTING.md)
+- [Report vulnerabilities and review hardware boundaries](SECURITY.md)
+- [Research changes](CHANGELOG.md)
+- [Source provenance and attribution](docs/PROVENANCE.md)
+
+Stela's own code is GPL-2.0-or-later. Per-file terms and component-specific distribution obligations are recorded in [LICENSE](LICENSE), [NOTICE](NOTICE) and [LICENSES](LICENSES/). This is a source-only snapshot. It includes synthetic test data and excludes macOS, vendor firmware, installation media and compiled deliverables.

@@ -1,0 +1,17 @@
+[package]
+name = "stela-observer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "GPL-2.0-or-later"
+
+# An independent workspace, matching the standalone Stela EFI build layout.
+[workspace]
+
+[dependencies]
+uefi-raw = "=0.17.0"
+sha2 = { version = "=0.10.9", default-features = false, features = ["force-soft"] }
+
+[profile.release]
+panic = "abort"
+strip = "debuginfo"

@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible source build, hosted test or isolated VM problem.
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Hosted build or test
+        - Isolated virtual machine
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Expected and observed behavior
+      description: Include the command, toolchain and relevant sanitized output. Remove machine identifiers, credentials, and local paths.
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+# Source provenance and attribution
+
+Stela-AMD continues the GPL-licensed Stela source published by Tyler Smith and the Stela contributors. The original source and attribution are available at the [Stela v0.5.0 revision](https://github.com/tylertms/Stela/tree/cd732c12f6c4d0fdfb5fffba2f68c09f2bbf21fc), with earlier history also available through the [bri1248 fork](https://github.com/bri1248/stela). The Phoenix2 firmware-catalog changes adapt the Radeon 740M portion of [upstream commit 7bb27902](https://github.com/tylertms/Stela/commit/7bb27902b0fafb484bf2011b8e8774bc04cc0e3e). Stela-AMD is maintained independently of those projects.
+
+This source-only snapshot comes from development revision `91fc2d39554e493172cb25caa492ae389f2cc954` on `amd/ally`. The public Git history begins with the audited snapshot. The source headers, [upstream notice](../NOTICE) and [license texts](../LICENSES/) preserve the existing credits and terms. [Source changes](SOURCE-CHANGES.md) records the development authorship, dates and paths changed since Stela v0.5.0.
+
+## Third-party inputs
+
+The gitlinks and [submodule configuration](../.gitmodules) point to the original upstreams. Their source is fetched separately and retains its original terms. The source snapshot includes local build patches and their headers.
+
+| Component | License and attribution |
+| --- | --- |
+| Linux | GPL-2.0-only and per-file terms, including the Linux syscall exception where specified. Stela's existing port attributions are in [NOTICE](../NOTICE). |
+| Mesa and libdrm | MIT and per-file terms. Graphics build patches live in [third_party/patches](../third_party/patches). |
+| LLVM and libc++ | Apache-2.0 with the LLVM exception and per-file terms. |
+| XNU headers | APSL-2.0 and per-file notices. The pinned source is Apple's public open-source XNU distribution. |
+| Mbed TLS 3.6.7 | Apache-2.0 or GPL-2.0-or-later, with the GPL option used for the native build. The source subset and [upstream manifest](../third_party/mbedtls/UPSTREAM.json) accompany the [original license](../third_party/mbedtls/LICENSE). |
+| smoltcp 0.14.0 | [0BSD](../third_party/smoltcp/LICENSE-0BSD.txt), with the [recorded patch and upstream hashes](../third_party/smoltcp/stela/). |
+| Cargo dependencies, ported code and Spleen font | The workspace and boot lockfiles identify registry inputs. [NOTICE](../NOTICE) and [LICENSES](../LICENSES/) cover the terms and copyright notices. |
+
+The source licenses are distinct from the terms of linked programs. See [NOTICE](../NOTICE) for the applicable terms and corresponding-source requirements before distributing a build. Firmware recipes and checksum pins are included as source. Firmware payloads remain separate vendor inputs. No macOS installer, Apple binary, build cache or firmware image is distributed here.
+
+The APFS, ACPI and TLS binaries under test fixtures are synthetic test data. The public, deterministic loopback TLS identities include DER test keys used by the test code. They must never be used for authentication outside tests.

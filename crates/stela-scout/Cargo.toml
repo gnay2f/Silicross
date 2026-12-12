@@ -1,0 +1,16 @@
+[package]
+name = "stela-scout"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "GPL-2.0-or-later"
+
+# An independent workspace, matching the standalone Stela EFI build layout.
+[workspace]
+
+[dependencies]
+uefi-raw = "=0.17.0"
+
+[profile.release]
+panic = "abort"
+strip = "debuginfo"

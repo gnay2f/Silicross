@@ -1,0 +1,17 @@
+name: Research proposal
+description: Propose a bounded AMD, UEFI or compatibility research task.
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Research question and acceptance criteria
+      description: Identify the component and the observation that would answer the question.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Hosted or isolated test approach
+      description: Describe the fixture, safety boundary and relevant public upstream references.
+    validations:
+      required: true
