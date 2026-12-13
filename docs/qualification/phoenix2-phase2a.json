@@ -1,0 +1,497 @@
+{
+  "aco_normalized_archive": {
+    "member_count": 44,
+    "normalization": "Strip ELF debug sections from each member with llvm-objcopy --strip-debug, then repack in original order with llvm-ar rcsD.",
+    "sha256": "a7ffabc73c3a63b9be4dcef67a39db37f851a652f263f8b5c6b3629add272f13"
+  },
+  "attribution_sha256": {
+    "LICENSE": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "NOTICE": "01573b6084f62ee1d13d03cfda32c57c92bbf8f549572adc2c73407119363ed4"
+  },
+  "baseline_commit": "992c43fecc08c0524fc671c0fbadfbde0d0a3c1e",
+  "bitcode_sha256": "6a6fb5b9f7d595a450ed824376dcd6e59a3a3251760a8bac10fd7ac633df6df4",
+  "checkouts": [
+    {
+      "host_aco_archive_sha256": "edcc7e9ace5566498c4fdf8e1ca0473270bfaa5bba1c7fc6bc306449bdbff20a",
+      "kind": "initial",
+      "radv_build_id": "ac38fb554a9cd676531fc5c9ba3acbfc69876853"
+    },
+    {
+      "host_aco_archive_sha256": "03a5daeef06f175eb0fd7d30e62838b8e615bb065266b04a8f9d27e6d6420445",
+      "kind": "clean",
+      "radv_build_id": "ac38fb554a9cd676531fc5c9ba3acbfc69876853"
+    }
+  ],
+  "execution": "hosted CPU interpretation of a bounded GFX1103 ISA subset",
+  "fixture_sources_sha256": {
+    "phoenix2_execute.c": "13c04b2ba450f78f11c53ba4cff350fda8ecfb0b146ec51dda8c55947294c421",
+    "phoenix2_execute.h": "a3b0e8a4d8e851d8310c2a03c693de4ba1e54b8822bcc752a6d7787ab3c507a4",
+    "phoenix2_isa.c": "469041711d7bcaf53a42268dc2472e1def3475f0a702a75316963eeff33dfc98",
+    "phoenix2_model.c": "7c7fc04c657ed5837a96f65d5c5fa50362361d3a15d335a27be7173db3c8b7fc",
+    "phoenix2_model.h": "8395d192dc4cce7ec7a4f127a33184cf4824efb17e1ebb64893a375a36464b45",
+    "phoenix2_shim.c": "97004aa9675f54fd7c2f35bec2677667e24f8235c2e9a16f53f12c37fb711c1e",
+    "radv_device.c": "9600746ac2f1c2cd1ff91b6a32b2744ff0d26f15f9a7a0c7fedbf0d91aa05669"
+  },
+  "hosted_build_identity": {
+    "abi": "hosted-vulkan",
+    "compatibility": {
+      "crates/stela-driver-gpu/src/compat/libc": "f25a000665cee8afd79f19b4e5b2e618734cb6b5ee7852f19e93de416f14507d",
+      "crates/stela-driver-gpu/src/compat/llvm": "48646047157246a18f60b917024c4c35bb5059a309420e73a631aed2d825ed96",
+      "crates/stela-driver-gpu/src/compat/mesa": "40e559e34b9c0cfeaa1807dc4ee196688699d99ad2572e6f4504e8602ac93327",
+      "rust-toolchain.toml": "2598f054a4f1444f84f9d217ac641cf5b8ddaf67c8b727c56142c9c3dca37f38",
+      "xtask/src/clang.rs": "23d126a56debf1c960f611da70c5e8c4a672f4e4415cca5a907638429b736a0c",
+      "xtask/src/gpu/clc.rs": "12b2c1f704e7fa05e061a965f860f37dd5d65507bb08488bc560bd700420e8d8",
+      "xtask/src/gpu/hosted.rs": "9cdbe48401ed27b38c982580fca1a910395874aa90ec13c4feb1e25a942090bb",
+      "xtask/src/gpu/llvm.rs": "f3df1f3ea96685b6b517cb21bacb6cc20ba9d89679f2ab20b32e72caf556fb21",
+      "xtask/src/gpu/nvk.rs": "d82b6fbf4872ac2c0c9770ea1e1eada4d843cde82bc390cc2f9ee31c3f2536a7",
+      "xtask/src/gpu/radv.rs": "0d829d53e87b2dba13a408692b47a4ae7a6b2df2b1d7d580fa5261047f7908b7",
+      "xtask/src/gpu/radv_identity.rs": "b846c580cd2069c4970b6e2137948c83a3784d434d9f3c0ed25120f6fc1b9b7b",
+      "xtask/src/gpu/support.rs": "f774355ab865cf2e253ea45f4a33c4ed05af76038d01e7f1fe96c45945934ff8",
+      "xtask/src/gpu/sysroot.rs": "60435be08475a3cd3a5dacf79419ac6c52fda395dca95d0222a9a85628bc6b74",
+      "xtask/src/gpu/toolchain.rs": "072df3b1fce6d629db6d43475b302af0e16d510e7b45e48c615828bd8eef092a"
+    },
+    "host": "x86_64-linux",
+    "libdrm_version": "2.4.133",
+    "options": [
+      "-Dcpp_rtti=false",
+      "-Dgallium-drivers=",
+      "-Dplatforms=",
+      "-Dopengl=false",
+      "-Dgles1=disabled",
+      "-Dgles2=disabled",
+      "-Dglx=disabled",
+      "-Degl=disabled",
+      "-Dgbm=disabled",
+      "-Dllvm=disabled",
+      "-Dzlib=disabled",
+      "-Dzstd=disabled",
+      "-Dshader-cache=disabled",
+      "-Dmesa-clc=system",
+      "-Dprecomp-compiler=system",
+      "-Dvulkan-layers=",
+      "-Dvideo-codecs=",
+      "-Dexpat=disabled",
+      "-Dbuildtype=debugoptimized",
+      "-Dtools=drm-shim",
+      "-Dvulkan-drivers=amd",
+      "-Damd-use-llvm=false"
+    ],
+    "schema": 2,
+    "sources": {
+      "libdrm": {
+        "checkout_sha256": "9dc6abb6c3d35250609250432fecf2b6f893362e0aa61a1b8f2166e32905ae1c",
+        "patch_count": 0,
+        "patch_name_to_digest_json_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "pin": "cb4669afe87470752643f46c81bddb45b0db48e4",
+        "sparse_sha256": "eadb4905b1b1b319058410eb11e1d2d01592351b53dccb291fc9e9bf6454ec32",
+        "tree": "3a9484063a0a469c8745d70d17ebec98ad0e26c6"
+      },
+      "llvm": {
+        "checkout_sha256": "2dfa1b7456b3d37fe2994ebec1075c53c277ed3d989c38358ee7a0f86bad42c5",
+        "patch_count": 0,
+        "patch_name_to_digest_json_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "pin": "7a941dfb2877a0b8cf30323fefa85ad019e0b0f5",
+        "sparse_sha256": "360e00b209acf9fc9a688363580df1ce071b3f5f8870c7c97f3b6f85b0e0340f",
+        "tree": "78d92aef23b4e6a890356d66a6cc214e9c23b66e"
+      },
+      "mesa": {
+        "checkout_sha256": "865bda6da71134452d911f738684782075c22816d016f91a73742f0f3e0965d6",
+        "patch_count": 31,
+        "patch_name_to_digest_json_sha256": "8797d9cc5f4db164ed08fb5153bf8c0239d6064f1f738a1c2b5d351e4dbeb1dc",
+        "pin": "ddaf85e353442d9d7f192fdcf1823e652e3f2ee3",
+        "sparse_sha256": "77a3637e1267ac764ca2d41abe18e1ac703e965f112dcc4e27e62ca813143745",
+        "tree": "4b969245eb7cd024fd8624160e4889acf72ba0fe"
+      }
+    },
+    "target": "hosted-x86_64-linux",
+    "tools": {
+      "archiver": "5838a31bbedb3a9fd5ba05200c0a46449811c6aff4299f008e975dcfdf840cf1",
+      "archiver/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "archiver/runtime/libLLVM.so.23.1": "ce01d92f338b1177c633d20c3a796ab1ccfc80c1648d8eab057bebd341da078a",
+      "archiver/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "archiver/runtime/libedit.so.0": "96b3143e8ffc23d8bfa5e82a7b81f8f0ced15c8423a19101159aa921166a353c",
+      "archiver/runtime/libffi.so.8": "7ce42bdd960a488576dfe79458f1255d211cbc5375eaf1fd24fe264aea80d389",
+      "archiver/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "archiver/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "archiver/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "archiver/runtime/libtinfo.so.6": "b67a48b0dfb951e8749345e57cd896ee9cf94b90214dda04e4252d58e52d4799",
+      "archiver/runtime/libxml2.so.16": "06b1884fd69ed14a74e36dd0f20455be9ea4d0b44a731a5483aa812551418eda",
+      "archiver/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "archiver/runtime/libzstd.so.1": "b706a8be84f39a4702261b74489cd6053b7f29c14d8bc7368a1d9f3f42ed1e4b",
+      "bindgen": "0bb62cf9d83095bdc993b24c882a3a0183e36a6ccefcfed223e4e1034c3aa35d",
+      "bindgen/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "bindgen/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "bindgen/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "bindgen/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "cbindgen": "b8047a1a6091e6a68a583231c12fd8bab2043e29e562c5b748b23cac43a0c5cc",
+      "cbindgen/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "cbindgen/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "cbindgen/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "clang": "fb49e248bcdf6c4df675092a791fd292f817f804485ff88c126515c4bcea78fe",
+      "clang++": "fb49e248bcdf6c4df675092a791fd292f817f804485ff88c126515c4bcea78fe",
+      "clang++/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "clang++/runtime/libLLVM.so.23.1": "ce01d92f338b1177c633d20c3a796ab1ccfc80c1648d8eab057bebd341da078a",
+      "clang++/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "clang++/runtime/libclang-cpp.so.23.1": "5bc17e57b5d9257485d0248766ddd19364d3ea2d0d239ba4df6fae586ecacb18",
+      "clang++/runtime/libedit.so.0": "96b3143e8ffc23d8bfa5e82a7b81f8f0ced15c8423a19101159aa921166a353c",
+      "clang++/runtime/libffi.so.8": "7ce42bdd960a488576dfe79458f1255d211cbc5375eaf1fd24fe264aea80d389",
+      "clang++/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "clang++/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "clang++/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "clang++/runtime/libtinfo.so.6": "b67a48b0dfb951e8749345e57cd896ee9cf94b90214dda04e4252d58e52d4799",
+      "clang++/runtime/libxml2.so.16": "06b1884fd69ed14a74e36dd0f20455be9ea4d0b44a731a5483aa812551418eda",
+      "clang++/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "clang++/runtime/libzstd.so.1": "b706a8be84f39a4702261b74489cd6053b7f29c14d8bc7368a1d9f3f42ed1e4b",
+      "clang-headers": "ed2303ef751850eace233ecc8854f9908a540b48d6ab2551e76a9058765b39fb",
+      "clang/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "clang/runtime/libLLVM.so.23.1": "ce01d92f338b1177c633d20c3a796ab1ccfc80c1648d8eab057bebd341da078a",
+      "clang/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "clang/runtime/libclang-cpp.so.23.1": "5bc17e57b5d9257485d0248766ddd19364d3ea2d0d239ba4df6fae586ecacb18",
+      "clang/runtime/libedit.so.0": "96b3143e8ffc23d8bfa5e82a7b81f8f0ced15c8423a19101159aa921166a353c",
+      "clang/runtime/libffi.so.8": "7ce42bdd960a488576dfe79458f1255d211cbc5375eaf1fd24fe264aea80d389",
+      "clang/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "clang/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "clang/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "clang/runtime/libtinfo.so.6": "b67a48b0dfb951e8749345e57cd896ee9cf94b90214dda04e4252d58e52d4799",
+      "clang/runtime/libxml2.so.16": "06b1884fd69ed14a74e36dd0f20455be9ea4d0b44a731a5483aa812551418eda",
+      "clang/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "clang/runtime/libzstd.so.1": "b706a8be84f39a4702261b74489cd6053b7f29c14d8bc7368a1d9f3f42ed1e4b",
+      "glslang": "0eb637560f124cd8e76c48acc548b2153ce33bfa5bc10623d56c2049f92544ab",
+      "glslang/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "glslang/runtime/libSPIRV-Tools-opt.so": "2528fef9ef5004af5f00bde5c885199931007b9ce63f0221e5bb7ccedd888fa9",
+      "glslang/runtime/libSPIRV-Tools.so": "8ed1385e6b685a5fbe4c98e5224628dc9c62ffbe3115bb529477fe0cfcecb30b",
+      "glslang/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "glslang/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "glslang/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "glslang/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "libclang": "e6f62041389e3af37ae6fa602fb766623d6092deaf70c92286b2e6e220e7008f",
+      "libclang/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "libclang/runtime/libLLVM.so.23.1": "ce01d92f338b1177c633d20c3a796ab1ccfc80c1648d8eab057bebd341da078a",
+      "libclang/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "libclang/runtime/libedit.so.0": "96b3143e8ffc23d8bfa5e82a7b81f8f0ced15c8423a19101159aa921166a353c",
+      "libclang/runtime/libffi.so.8": "7ce42bdd960a488576dfe79458f1255d211cbc5375eaf1fd24fe264aea80d389",
+      "libclang/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "libclang/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "libclang/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "libclang/runtime/libtinfo.so.6": "b67a48b0dfb951e8749345e57cd896ee9cf94b90214dda04e4252d58e52d4799",
+      "libclang/runtime/libxml2.so.16": "06b1884fd69ed14a74e36dd0f20455be9ea4d0b44a731a5483aa812551418eda",
+      "libclang/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "libclang/runtime/libzstd.so.1": "b706a8be84f39a4702261b74489cd6053b7f29c14d8bc7368a1d9f3f42ed1e4b",
+      "linker": "ce0c705ade118b0de51c877112f08b312341a0e4127c057b77302748c7ce424d",
+      "linker/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "linker/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "linker/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "linker/runtime/libpthread.so.0": "3516499a0dfae9dee5fc6792e5dd2b872ad0e3ce9f90eb8ec9ee498824fe9076",
+      "mesa_clc": "ab512c6fdb5655f92a9da20552b4ac0d5ef926f9f729a741fffead4d7766afdb",
+      "mesa_clc/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "mesa_clc/runtime/libLLVM.so.23.1": "ce01d92f338b1177c633d20c3a796ab1ccfc80c1648d8eab057bebd341da078a",
+      "mesa_clc/runtime/libLLVMSPIRVLib.so.23.1": "53b765c9985a94f44162025a6d6224365e23f0262f12c7c9fbb28914697eaf30",
+      "mesa_clc/runtime/libSPIRV-Tools-link.so": "4985572547e0ae33beee212c341f537d9523c54ed23fbe46db088d3a590c507a",
+      "mesa_clc/runtime/libSPIRV-Tools-opt.so": "2528fef9ef5004af5f00bde5c885199931007b9ce63f0221e5bb7ccedd888fa9",
+      "mesa_clc/runtime/libSPIRV-Tools.so": "8ed1385e6b685a5fbe4c98e5224628dc9c62ffbe3115bb529477fe0cfcecb30b",
+      "mesa_clc/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "mesa_clc/runtime/libclang-cpp.so.23.1": "5bc17e57b5d9257485d0248766ddd19364d3ea2d0d239ba4df6fae586ecacb18",
+      "mesa_clc/runtime/libedit.so.0": "96b3143e8ffc23d8bfa5e82a7b81f8f0ced15c8423a19101159aa921166a353c",
+      "mesa_clc/runtime/libffi.so.8": "7ce42bdd960a488576dfe79458f1255d211cbc5375eaf1fd24fe264aea80d389",
+      "mesa_clc/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "mesa_clc/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "mesa_clc/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "mesa_clc/runtime/libtinfo.so.6": "b67a48b0dfb951e8749345e57cd896ee9cf94b90214dda04e4252d58e52d4799",
+      "mesa_clc/runtime/libxml2.so.16": "06b1884fd69ed14a74e36dd0f20455be9ea4d0b44a731a5483aa812551418eda",
+      "mesa_clc/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "mesa_clc/runtime/libzstd.so.1": "b706a8be84f39a4702261b74489cd6053b7f29c14d8bc7368a1d9f3f42ed1e4b",
+      "meson": "eae663dd62db7d0f00a1885e07a8931d0bc7476b564dbec3a895092d7726ca3f",
+      "ninja": "08639e194fffa7f08b259fc4abfa4803aff66b64de52549cee42ec527d55cea6",
+      "ninja/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "ninja/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "ninja/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "ninja/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "ninja/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "pkgconf": "ddf2cf47c16f4e3c0582f1d4db06007978cbf381a0ebafed1e9dd0a14fa6e4b0",
+      "pkgconf/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "pkgconf/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "python": "44db706d51fb08f679c5aeb5ba81f50646eec5bea7bb4b0f7d3e20ffaf48b9ca",
+      "python-packages": "5f400ba77ae6e5f9efada31adb9413283f16cd9c0d371b81bf0e63af59be5d86",
+      "python/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "python/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "python/runtime/libdl.so.2": "54350280fb83a9b47e5509eff79ce3727ce8b69e14067cc380ca9b1edefefb3c",
+      "python/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "python/runtime/libpthread.so.0": "3516499a0dfae9dee5fc6792e5dd2b872ad0e3ce9f90eb8ec9ee498824fe9076",
+      "python/runtime/librt.so.1": "7503fc8962a1cb1484b860fb0bdc23cd1da78f8377c91e79f1ba53f4af77977d",
+      "python/runtime/libutil.so.1": "269b9f8f9d6cbda0efeebbf20a3c2f5a9172bedd998b179d399015de30efebaa",
+      "rustc": "b53b780f77f952062f8ca8a3b70aef2390b1e45ad91939be94afdc9543026853",
+      "rustc/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "rustc/runtime/libLLVM.so.23.1-rust-1.99.1-stable": "1cfbe1392a767227b88b33ab6187283e281c63f80f9b1ca9010d9cee5fdf9131",
+      "rustc/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "rustc/runtime/libdl.so.2": "54350280fb83a9b47e5509eff79ce3727ce8b69e14067cc380ca9b1edefefb3c",
+      "rustc/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "rustc/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "rustc/runtime/libpthread.so.0": "3516499a0dfae9dee5fc6792e5dd2b872ad0e3ce9f90eb8ec9ee498824fe9076",
+      "rustc/runtime/librt.so.1": "7503fc8962a1cb1484b860fb0bdc23cd1da78f8377c91e79f1ba53f4af77977d",
+      "rustc/runtime/librustc_driver-7ed0375ae352bd75.so": "5a2cd52edba7d15f8d898b92a912638f5b73a089c7c1bfde5604ab45665602c7",
+      "rustc/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "symbols": "70d3aae8b50846e2cdf63f82b57116063d68e920671ed61cfc0eeb5922a3e808",
+      "symbols/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "symbols/runtime/libLLVM.so.23.1": "ce01d92f338b1177c633d20c3a796ab1ccfc80c1648d8eab057bebd341da078a",
+      "symbols/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "symbols/runtime/libedit.so.0": "96b3143e8ffc23d8bfa5e82a7b81f8f0ced15c8423a19101159aa921166a353c",
+      "symbols/runtime/libffi.so.8": "7ce42bdd960a488576dfe79458f1255d211cbc5375eaf1fd24fe264aea80d389",
+      "symbols/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "symbols/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "symbols/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b",
+      "symbols/runtime/libtinfo.so.6": "b67a48b0dfb951e8749345e57cd896ee9cf94b90214dda04e4252d58e52d4799",
+      "symbols/runtime/libxml2.so.16": "06b1884fd69ed14a74e36dd0f20455be9ea4d0b44a731a5483aa812551418eda",
+      "symbols/runtime/libz.so.1": "bcc97bb783dd4986a54482af2182841712728646ed19236aac3f4aad6605e172",
+      "symbols/runtime/libzstd.so.1": "b706a8be84f39a4702261b74489cd6053b7f29c14d8bc7368a1d9f3f42ed1e4b",
+      "vtn_bindgen2": "d6c7ffece4e42230285e3be4cad1021ab914fd11e7560b237b167e70cae8d692",
+      "vtn_bindgen2/runtime/ld-linux-x86-64.so.2": "b7e1a25492d68a62ced6ce8de70af79b02090e5e05431f706a18547514f845a7",
+      "vtn_bindgen2/runtime/libSPIRV-Tools.so": "8ed1385e6b685a5fbe4c98e5224628dc9c62ffbe3115bb529477fe0cfcecb30b",
+      "vtn_bindgen2/runtime/libc.so.6": "1a5ca50598f2e49888a4ec486a7675888a02072753487ad310734021b6b4f512",
+      "vtn_bindgen2/runtime/libgcc_s.so.1": "91e0dd0a46dcb5abb5c704a73cac0b841edffcfad3f1bc211b2b28acf4a58033",
+      "vtn_bindgen2/runtime/libm.so.6": "3244b7de99364c5cb8f743519edc41b1f7d125cf440f5aca27e2dcc32e888c3e",
+      "vtn_bindgen2/runtime/libstdc++.so.6": "baa3610188cd93cec0d71ed1925b532dc3bc286637fa5a9b4e013cce1c49ab2b"
+    }
+  },
+  "linux_reference": {
+    "amdgpu_ioctl_table_source_sha256": "647f3d6dfd5fd98dc0a2137c7fe5059cf6fce7c7b8c5bce9d728ea801fc5b9b8",
+    "patch_count": 213,
+    "patch_name_to_digest_json_sha256": "58eea994bcb72efb763576775f47b77c31f8fea6704dbfe4c14d3b803db6e363",
+    "patched_tree": "8c7ea1df386745b3326794e39204929c2ad2acf6",
+    "upstream_pin": "cc9de5d4b5ab6459f5774946aa3195ad51236fa8"
+  },
+  "llvm_as_sha256": "d16213eb0084df088323096b9f380fe3009cb0a73935c6040c4173925d4ca3ab",
+  "llvm_as_version": "LLVM version 23.1.6",
+  "llvm_shared_sha256": "1cfbe1392a767227b88b33ab6187283e281c63f80f9b1ca9010d9cee5fdf9131",
+  "phase": "2A",
+  "physical_execution": false,
+  "qualification_host": "x86-64 Fedora Linux 45 KDE Plasma Desktop Edition",
+  "related_passes": {
+    "hosted_metal_opener": true,
+    "legacy_first_submit_faults": 5,
+    "legacy_hosted_radv_devices": 10,
+    "undefined_behavior_sanitizer_scenarios": 20
+  },
+  "runs_per_case_per_checkout": 2,
+  "schema": 1,
+  "source_commit": "be8af81c251fca04aeef459f87f39ecf314bff2f",
+  "target_profile": {
+    "architecture": "Phoenix2 RDNA 3",
+    "device": "ASUS ROG Ally RC71L",
+    "graphics": "Radeon 740M",
+    "llvm": "gfx1103",
+    "processor": "AMD Ryzen Z1 non-Extreme"
+  },
+  "waves": [
+    {
+      "cases": [
+        {
+          "evidence": {
+            "outcome": "qualified",
+            "output_sha256": "92910949e6c1ec433e00e85dd19db281474f4c1f3f85288c3afe51a32dd2d287",
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=1 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "none"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "submit"
+        },
+        {
+          "evidence": {
+            "outcome": "missing-completion",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=1",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "incomplete"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "metadata"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "range"
+        },
+        {
+          "evidence": {
+            "outcome": "allocation",
+            "output_sha256": null,
+            "resources": "bo=4/4 va=4/4 cpu=3/3 sync=2/2 submissions=0 completed=0 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "allocation"
+        },
+        {
+          "evidence": {
+            "outcome": "wait-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=1",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "fence"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "sync"
+        },
+        {
+          "evidence": {
+            "outcome": "wait-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=1",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "interrupt"
+        },
+        {
+          "evidence": {
+            "outcome": "readback-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=1 canceled=0",
+            "shader": "wave=32 workgroup=64 sgprs=108 vgprs=16 bytes=64",
+            "shader_sha256": "d89a1640a8f7cd605d606592a68ad7dd21b9a93b3e767f09c8df8097ba5722d8"
+          },
+          "scenario": "readback"
+        }
+      ],
+      "wave": "32"
+    },
+    {
+      "cases": [
+        {
+          "evidence": {
+            "outcome": "qualified",
+            "output_sha256": "92910949e6c1ec433e00e85dd19db281474f4c1f3f85288c3afe51a32dd2d287",
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=1 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "none"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "submit"
+        },
+        {
+          "evidence": {
+            "outcome": "missing-completion",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=1",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "incomplete"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "metadata"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "range"
+        },
+        {
+          "evidence": {
+            "outcome": "allocation",
+            "output_sha256": null,
+            "resources": "bo=4/4 va=4/4 cpu=3/3 sync=2/2 submissions=0 completed=0 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "allocation"
+        },
+        {
+          "evidence": {
+            "outcome": "wait-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=1",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "fence"
+        },
+        {
+          "evidence": {
+            "outcome": "submission-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "sync"
+        },
+        {
+          "evidence": {
+            "outcome": "wait-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=0 canceled=1",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "interrupt"
+        },
+        {
+          "evidence": {
+            "outcome": "readback-refused",
+            "output_sha256": null,
+            "resources": "bo=12/12 va=12/12 cpu=10/10 sync=5/5 submissions=1 completed=1 canceled=0",
+            "shader": "wave=64 workgroup=64 sgprs=108 vgprs=8 bytes=64",
+            "shader_sha256": "984ff6e968b8707f0e7d6d047f8c66b1680d0e377bd34bc2476f6dd5019dd608"
+          },
+          "scenario": "readback"
+        }
+      ],
+      "wave": "64"
+    }
+  ],
+  "workload_sha256": "21a357ae3492df29a2d3dfce4186db3f40414e24bef8b07c48e4728c21cfd6c5"
+}
