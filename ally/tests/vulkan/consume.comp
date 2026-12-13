@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#version 460
+#extension GL_KHR_shader_subgroup_basic : require
+layout(local_size_x = 64) in;
+layout(constant_id = 0) const uint mask = 85u;
+layout(std430, set = 0, binding = 0) readonly buffer Intermediate { uint words[]; } intermediate;
+layout(std430, set = 0, binding = 1) writeonly buffer Final { uint words[]; } result;
+layout(std430, set = 0, binding = 2) writeonly buffer Subgroups { uint sizes[]; } subgroups;
+void main()
+{
+    uint i = gl_LocalInvocationIndex;
+    result.words[i] = intermediate.words[i] ^ mask;
+    subgroups.sizes[i] = gl_SubgroupSize;
+}

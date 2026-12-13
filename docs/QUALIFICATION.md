@@ -45,3 +45,20 @@ The [dependent RADV lane](PHOENIX2-DEPENDENT.md) adds a separate hosted qualific
 ## Dependency warnings
 
 Both locked graphs contain `crypto-bigint` 0.7.9. RustSec reports zero vulnerabilities for both at database revision `9af89d8dc6de67777f9d58b78106c8add835ea2b`. It still reports yanked `serde`, `serde_core` and `serde_derive` 1.0.229 in both lockfiles and yanked `pin-project-lite` 0.2.17 in the host lockfile. The UEFI graph also reports unmaintained `paste` 1.0.15. Keep the warnings visible. A Serde roll-forward must qualify all three packages together against both locked graphs, and removing `paste` requires replacing or updating the crates that bring it into the UEFI graph.
+
+## Phase 2C follow-up on the 501 skipped tests
+
+The broader Phase 2B workspace run included all 328 earlier skips and 173 additional opt-in oracles. The compiler run used the same tests with test-profile optimization enabled. The table accounts for the additional oracles by test executable. The [per-test manifest](../xtask/src/oracles/manifest.json) records specific paths, tools and environment variables.
+
+| Additional oracles | Count | Prerequisites and disposition |
+| --- | ---: | --- |
+| Driver integration suite | 73 | Independent controller and peripheral C replay inputs, USB descriptor/traffic fixtures, or local controller firmware with applicable rights. Retain synthetic cases in default CI. |
+| Driver base | 23 | Independent source-derived GPIO, SPI, SMBus, SoundWire, EC, Thunderbolt and platform power traces. Keep fixture generation and privileged capture separate. |
+| SoC data | 23 | Apple device trees, boot and kernel artifacts, and prepared/original assignment tables. Use private, permitted local inputs. |
+| PMGR handoff and M1 PMGR handoff | 27 | Original ADT, iBoot, LLB and kernelcache comparisons for the two handoff fixture families. Analyze locally supplied material without executing its firmware. |
+| Storage driver | 14 | Independent MMC and SDHCI reference fixtures. The qtest case also requires a matching QEMU executable and generated output. |
+| Runtime | 8 | External TSS runner oracles and prepared original-platform ADT cases. A TSS runner requires its separate input and execution authorization. |
+| Audio driver | 5 | Source- or capture-derived ACP/I²S, HDA and SOF reference fixtures. |
+| **Additional total** | **173** | **The broad profile accounts for 450 oracles and 51 manual cases.** |
+
+The Phase 2C release retains the two locked dependency graphs. A host dry run resolved `pin-project-lite` 0.2.19. The three Serde 1.0.230 releases require coordinated resolution and testing in both graphs. The optional UEFI Mesa compiler, NAK and NIL crates bring in `paste`; replacement requires validating those generated/native paths.

@@ -129,6 +129,7 @@ jobs:
       - name: Hosted engineering qualification
         if: runner.os == 'Linux'
         run: |
+          python3 -m unittest discover -s ally/tests/vulkan
           cargo test --locked -p stela-boot-core -p stela-loader -p stela-formats -p stela-tls -p stela-dev -p xtask
           cargo test --locked -p stela-drivers --lib phoenix2_xhci_controllers_use_standard_profile_dma_and_streams
           STELA_TEST_OPENSSL_PYTHON="$(command -v python3)" cargo test --locked -p stela-tls independent_openssl_protocol_peer_accepts_every_suite_and_key_exchange -- --ignored

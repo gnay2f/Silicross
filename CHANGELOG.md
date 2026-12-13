@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 2C independent software Vulkan qualification
+
+- Execute separate pinned GLSL/SPIR-V producers and consumers through Lavapipe, compare the Phase 2B byte references and verify the shader-observed default and explicitly requested subgroup size 8.
+- Check timeline dependencies, visibility barriers, validation diagnostics, guard bytes, mutation detection and resource retirement with no physical device nodes exposed.
+- Prepare an unprivileged, separately authorized RADV comparison launcher with hardware admission, read-only health monitoring and bounded execution.
+
 ## Phase 2B Phoenix2 dependent dispatch qualification
 
 - Qualify a second synthetic AIR shader that consumes the first shader's GEM-backed output for GFX1103 wave32 and wave64.

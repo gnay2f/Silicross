@@ -41,6 +41,8 @@ Every case runs twice in fresh isolated processes per checkout and must return t
 
 ## Proposed next physical comparison
 
+The [Phase 2C software and physical-launcher guide](PHOENIX2-VULKAN.md#separately-authorized-physical-comparison) records the software Vulkan results and provides the separately authorized physical invocation.
+
 This is a separate experiment requiring explicit authorization for the named RC71L, the driver in use, the exact workload revision, and a bounded invocation. Review [hardware safety](../SECURITY.md#hardware-safety) before asking for that authorization.
 
 1. Confirm the machine is the Z1 non-Extreme Radeon 740M using read-only PCI and Vulkan properties. Record sanitized Fedora, kernel, RADV and compiler versions and device PCI vendor/device IDs. Exclude serials, PCI addresses, DRM paths and logs containing other devices or user data from the public receipt. Require a healthy existing AMDGPU driver and the caller's ordinary render-node access. Require timeline semaphores, a compute queue, host-visible coherent storage, and advertised required compute subgroup sizes for each wave.

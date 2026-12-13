@@ -12,9 +12,13 @@ Qualify a pinned synthetic shader from AIR through NIR, RADV and ACO on the GFX1
 
 The [hosted dependent fixture](PHOENIX2-DEPENDENT.md) submits two independently compiled shaders for both subgroup sizes. It checks the exact intermediate and final data, the producer timeline and backing buffer, completion, host visibility, cancellation and resource retirement. The evidence covers a 64-invocation workgroup in each dispatch and two independent chains on one queue.
 
+## Phase 2C · Independent software Vulkan
+
+The [Lavapipe lane](PHOENIX2-VULKAN.md) validates pinned SPIR-V and reproduces both Phase 2B dataflows on the CPU with Khronos synchronization validation. The demonstrated driver supports subgroup size 8. Sizes 32 and 64 remain separate Radeon qualification targets.
+
 ## Next milestone · Fedora Vulkan comparison
 
-Build and review a small, independently authored SPIR-V equivalent. Run it against software Vulkan with validation before requesting separate authorization for a bounded physical comparison through Fedora's existing AMDGPU driver. Compare both subgroup sizes with the hosted byte and digest reference under the [qualification plan](PHOENIX2-DEPENDENT.md#proposed-next-physical-comparison).
+Review the pinned SPIR-V and approve an exact, separately authorized invocation of the prepared launcher through Fedora's existing AMDGPU driver. Compare both subgroup sizes with the hosted byte and digest reference under the [qualification plan](PHOENIX2-DEPENDENT.md#proposed-next-physical-comparison).
 
 ## Later gates
 
