@@ -145,7 +145,8 @@ fn service(hosted: &Hosted, physical: vk::PhysicalDevice) -> Service {
 }
 
 #[test]
-#[ignore = "run by cargo xtask gpu radv-test under the isolated DRM shim"]
+// The dedicated RADV harness supplies the isolated DRM shim.
+#[ignore = "manual: STELA_RADV_HOST_LIBRARY"]
 fn opens_real_metal_on_phoenix2() {
     let path = std::env::var_os("STELA_RADV_HOST_LIBRARY").expect("the hosted fixture library");
     assert_eq!(std::env::var("AMDGPU_GPU_ID").as_deref(), Ok("phoenix2"));

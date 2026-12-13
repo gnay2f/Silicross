@@ -1924,7 +1924,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires validated retained native LLVM and Mesa host tools"]
+    #[ignore = "manual: STELA_RETAINED_LLVM_SHA256, STELA_RETAINED_NATIVE"]
     fn native_archive_with_retained_dependencies() {
         let retained = PathBuf::from(std::env::var_os("STELA_RETAINED_NATIVE").unwrap());
         let toolchain = crate::clang::toolset().unwrap();

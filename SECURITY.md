@@ -6,7 +6,11 @@ The public source snapshot is an experimental research branch. It has no support
 
 ## Dependency advisories
 
-The pinned `zip` and `rustls` dependencies have open Dependabot alerts. The critical `zip` alert affects the pinned dependency version in the CLI and development tools. See the [zip advisory](https://github.com/advisories/GHSA-m665-v7pm-7grj) and [rustls advisory](https://github.com/advisories/GHSA-c8m5-c952-6cm4).
+The Phase 1 lockfiles update `zip` to 9.9.0 and `rustls` to 0.23.49, beyond the affected versions for the recorded Dependabot alerts. The update also addresses additional RustSec findings in the hosted and UEFI dependency graphs. [ZIP advisory](https://github.com/advisories/GHSA-m665-v7pm-7grj) · [Rustls security fixes](https://github.com/rustls/rustls/releases/tag/v%2F0.23.49)
+
+RUSTSEC-2026-0387 remains open in both lockfiles through `crypto-bigint` 0.5.5. Upgrading it requires coordinating the restore-format verifier and the P-256/P-384 dependency stack, then requalifying cryptographic behavior. RustSec also reports `paste` as unmaintained in the UEFI lockfile. [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
+
+Run `cargo audit -f Cargo.lock` and `cargo audit -f crates/stela-boot/Cargo.lock` against a current RustSec database. Report the database revision and distinguish unresolved vulnerabilities from maintenance advisories. Use the private reporting workflow above for newly discovered security issues.
 
 ## Hardware safety
 

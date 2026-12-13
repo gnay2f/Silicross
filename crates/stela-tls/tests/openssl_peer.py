@@ -1,12 +1,18 @@
 # Independent protocol peer via Python's OpenSSL-backed ssl module.
-import socket,ssl,sys,json,pathlib
+import base64,json,pathlib,socket,ssl,sys,tempfile
 p=pathlib.Path(__file__).parent/'fixtures'
 version,group,kind=sys.argv[1:]
 context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 context.minimum_version=context.maximum_version=ssl.TLSVersion.TLSv1_2 if version=='12' else ssl.TLSVersion.TLSv1_3
 context.set_ecdh_curve('X25519' if group=='x25519' else 'prime256v1')
 context.set_ciphers('ECDHE+AESGCM:ECDHE+CHACHA20')
-context.load_cert_chain(str(p/(kind+'-leaf.pem')),str(p/(kind+'-key.pem')))
+# These public PKCS#8 test identities are tracked in DER form. Python's
+# ssl module needs a PEM path, so create one only for loading the fixture.
+with tempfile.TemporaryDirectory() as tmp:
+ key=pathlib.Path(tmp)/'key.pem'
+ der=(p/(kind+'-key.der')).read_bytes()
+ key.write_bytes(b'-----BEGIN PRIVATE KEY-----\n'+base64.encodebytes(der)+b'-----END PRIVATE KEY-----\n')
+ context.load_cert_chain(str(p/(kind+'-leaf.pem')),str(key))
 listener=socket.socket();listener.settimeout(5);listener.bind(('127.0.0.1',0));listener.listen(1)
 print(listener.getsockname()[1],flush=True)
 raw,_=listener.accept();raw.settimeout(5)

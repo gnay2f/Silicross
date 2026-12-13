@@ -55,5 +55,5 @@ stela-drivers = { path = "../stela-drivers", features = ["ram-disk"] }
 smoltcp = { version = "0.14", default-features = false, features = ["socket-udp"] }
 
 [target.'cfg(not(target_os = "uefi"))'.dev-dependencies]
-rustls = { version = "=0.23.45", default-features = false, features = ["std", "tls12"] }
+rustls = { workspace = true, features = ["std", "tls12"] }
 getrandom = "=0.2.17"

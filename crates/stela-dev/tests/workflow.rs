@@ -244,6 +244,50 @@ fn extraction_preserves_existing_output() {
 }
 
 #[test]
+fn extraction_respects_the_byte_limit_and_keeps_an_existing_receipt() {
+    let dir = restore_archive();
+    let args = [
+        "extract-image",
+        "fixture.ipsw",
+        "--member",
+        "kernelcache.fixture",
+        "--output",
+        "kernel",
+        "--max-bytes",
+    ];
+    let run = |limit| {
+        let mut command = args.to_vec();
+        command.push(limit);
+        cli(dir.path(), &command)
+    };
+    let output = dir.path().join("kernel");
+    let receipt = dir.path().join("kernel.json");
+    let limited = run("12");
+    assert!(!limited.status.success());
+    assert!(String::from_utf8_lossy(&limited.stderr).contains("exceeds --max-bytes"));
+    assert!(!output.exists() && !receipt.exists());
+
+    std::fs::write(&receipt, b"existing receipt").unwrap();
+    let existing = run("13");
+    assert!(!existing.status.success());
+    assert!(String::from_utf8_lossy(&existing.stderr).contains("output or receipt exists"));
+    assert!(!output.exists());
+    assert_eq!(std::fs::read(&receipt).unwrap(), b"existing receipt");
+
+    std::fs::remove_file(&receipt).unwrap();
+    let exact = run("13");
+    assert!(
+        exact.status.success(),
+        "{}",
+        String::from_utf8_lossy(&exact.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(receipt).unwrap()).unwrap();
+    assert_eq!(report["bytes"], 13);
+    assert_eq!(std::fs::read(output).unwrap(), b"fixturekernel");
+}
+
+#[test]
 fn extraction_rejects_parent_path() {
     let dir = restore_archive();
     assert!(

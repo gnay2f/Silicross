@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # No later step pushes, and a pull request's code runs here.
           persist-credentials: false
@@ -64,7 +64,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # No later step pushes, and a pull request's code runs here.
           persist-credentials: false
@@ -85,7 +85,7 @@ jobs:
               ;;
           esac
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.rustup/toolchains
@@ -119,3 +119,11 @@ jobs:
           apps=(target/stela-app/package.*/Stela.app)
           name="$(plutil -extract CFBundleDisplayName raw -o - "${apps[0]}/Contents/Info.plist")"
           test "$name" = Silicross
+
+      - name: Hosted engineering qualification
+        if: runner.os == 'Linux'
+        run: |
+          cargo test --locked -p stela-boot-core -p stela-loader -p stela-formats -p stela-tls -p stela-dev -p xtask
+          cargo test --locked -p stela-drivers --lib phoenix2_xhci_controllers_use_standard_profile_dma_and_streams
+          STELA_TEST_OPENSSL_PYTHON="$(command -v python3)" cargo test --locked -p stela-tls independent_openssl_protocol_peer_accepts_every_suite_and_key_exchange -- --ignored
+          cargo build --locked -p stela-loader --no-default-features --target x86_64-unknown-uefi

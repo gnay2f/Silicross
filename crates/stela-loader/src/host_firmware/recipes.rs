@@ -2586,7 +2586,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "oracle: STELA_PHOENIX2_FIRMWARE points to an unpacked firmware tree"]
+    #[ignore = "oracle: STELA_PHOENIX2_FIRMWARE"]
     fn phoenix2_firmware_matches_the_selected_images_and_notice() {
         let root = std::path::PathBuf::from(std::env::var_os("STELA_PHOENIX2_FIRMWARE").unwrap());
         let mut inventory = Inventory::default();

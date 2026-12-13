@@ -5054,5 +5054,38 @@
     "kind": "manual",
     "inputs": [],
     "reason": "host timing of one transfer through a stamped tail, a cell tail, an empty cell and a lookup tail of one to many targets; run on request"
+  },
+  {
+    "package": "stela-driver-gpu",
+    "test": "opens_real_metal_on_phoenix2",
+    "source": "crates/stela-driver-gpu/src/metal/open/phoenix2.rs",
+    "kind": "manual",
+    "inputs": [
+      "STELA_RADV_HOST_LIBRARY"
+    ],
+    "reason": "Run via the dedicated Linux RADV harness. It supplies a pinned hosted RADV library and the isolated DRM shim; the test checks the shim marker before opening a render node."
+  },
+  {
+    "package": "stela-loader",
+    "test": "phoenix2_firmware_matches_the_selected_images_and_notice",
+    "source": "crates/stela-loader/src/host_firmware/recipes.rs",
+    "kind": "oracle",
+    "inputs": [
+      "STELA_PHOENIX2_FIRMWARE"
+    ],
+    "reason": "Read-only checks of the 13 pinned Phoenix2 firmware members and AMD license in a locally obtained unpacked tree."
+  },
+  {
+    "package": "xtask",
+    "test": "native_archive_with_retained_dependencies",
+    "source": "xtask/src/gpu/nvk.rs",
+    "kind": "manual",
+    "inputs": [
+      "STELA_RETAINED_NATIVE"
+    ],
+    "values": [
+      "STELA_RETAINED_LLVM_SHA256"
+    ],
+    "reason": "Requires pinned native build inputs, the retained host generators and LLVM archive, and glslangValidator 16.6.0. The build verifies the supplied LLVM archive checksum."
   }
 ]

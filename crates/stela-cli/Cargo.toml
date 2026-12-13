@@ -51,8 +51,8 @@ libc.workspace = true
 sha1 = "0.10"
 crc32fast = "1"
 miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
-ruzstd = "0.8"
-zip = { version = "4", default-features = false, features = ["deflate"] }
+ruzstd = "0.9.1"
+zip.workspace = true
 cliclack = "0.5"
 indicatif = "0.18"
 console = "0.16"

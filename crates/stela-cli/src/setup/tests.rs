@@ -2771,7 +2771,10 @@ fn boot_files_read_from_the_usb_are_the_members_a_download_fetches() {
     let obtained = sources::obtain(&environment, &source, &lookup).unwrap();
     let archive = zip::ZipArchive::new(fs::File::open(&obtained.path).unwrap()).unwrap();
     assert_eq!(archive.comment(), restore::payload::INPUTS_COMMENT);
-    let mut held: Vec<String> = archive.file_names().map(str::to_owned).collect();
+    let mut held: Vec<String> = archive
+        .file_names()
+        .map(|name| name.unwrap().into_owned())
+        .collect();
     held.sort_unstable();
     let mut image = fs::File::open(&f.ipsw).unwrap();
     let mut whole = zip::ZipArchive::new(&mut image as &mut dyn restore::ImageSource).unwrap();

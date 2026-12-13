@@ -129,7 +129,10 @@ fn a_signed_app_is_archived_with_its_modes_and_bytes() {
         "the archive is reproducible"
     );
     let mut zip = zip::ZipArchive::new(Cursor::new(archive)).unwrap();
-    let names: Vec<_> = zip.file_names().map(str::to_owned).collect();
+    let names: Vec<_> = zip
+        .file_names()
+        .map(|name| name.unwrap().into_owned())
+        .collect();
     assert_eq!(
         names,
         [

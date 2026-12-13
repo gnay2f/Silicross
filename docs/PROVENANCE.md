@@ -21,3 +21,9 @@ The gitlinks and [submodule configuration](../.gitmodules) point to the original
 The source licenses are distinct from the terms of linked programs. See [NOTICE](../NOTICE) for the applicable terms and corresponding-source requirements before distributing a build. Firmware recipes and checksum pins are included as source. Firmware payloads remain separate vendor inputs. No macOS installer, Apple binary, build cache or firmware image is distributed here.
 
 The APFS, ACPI and TLS binaries under test fixtures are synthetic test data. The public, deterministic loopback TLS identities include DER test keys used by the test code. They must never be used for authentication outside tests.
+
+## Phase 1 dependency updates
+
+The original [Stela notice](../NOTICE) remains the record of the source snapshot's original dependency and port attribution. The current Cargo lockfiles record the updated registry sources and checksums. The crate archives carry the copyright notices and full license choices for their own versions.
+
+The updated ZIP crate, Ruzstd, Nix and Tokio have MIT terms. Rustls offers MIT, Apache-2.0 and ISC. The hosted X25519 reference crates use BSD-3-Clause, with Fiat Crypto available under MIT, Apache-2.0 or BSD-1-Clause. The updated trust roots retain CDLA-Permissive-2.0. Constant-time equality is available under CC0-1.0, MIT-0 or Apache-2.0, and the remaining new or updated registry crates offer MIT terms. These dependency choices preserve the component-specific license treatment in the original notice.

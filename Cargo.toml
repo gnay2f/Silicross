@@ -76,6 +76,8 @@ sha2 = "0.10"
 hex = "0.4"
 libc = "0.2"
 tempfile = "3"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+rustls = { version = "=0.23.49", default-features = false }
 stela-boot-core = { path = "crates/stela-boot-core" }
 stela-crypto = { path = "crates/stela-crypto" }
 stela-compiler = { path = "crates/stela-compiler" }

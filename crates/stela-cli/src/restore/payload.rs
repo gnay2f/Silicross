@@ -95,15 +95,7 @@ fn profile_manifest<R: Read + Seek>(
     model: &str,
     recovery: bool,
 ) -> Result<(components::Profile, manifest::RestoreManifest)> {
-    let mut bytes = Vec::new();
-    archive
-        .by_name(BUILD_MANIFEST)?
-        .take(64 * 1024 * 1024 + 1)
-        .read_to_end(&mut bytes)?;
-    ensure!(
-        bytes.len() <= 64 * 1024 * 1024,
-        "restore manifest exceeds 64 MiB"
-    );
+    let bytes = super::archive::build_manifest(archive)?;
     // The profile's identities, as `components` defines them.
     let profile = components::Profile::of(model)?;
     let mut restore = manifest::inspect(&bytes, None)?;
@@ -130,7 +122,10 @@ fn select_scope<R: Read + Seek>(
 ) -> Result<Selection> {
     let (profile, restore) = profile_manifest(archive, model, recovery)?;
     let device_class = profile.device_class.clone();
-    let restored = restored_members(archive.file_names());
+    let archive_names = archive
+        .file_names()
+        .collect::<zip::result::ZipResult<Vec<_>>>()?;
+    let restored = restored_members(archive_names.iter().map(|name| name.as_ref()));
     let identities: Vec<IdentitySet> = restore
         .identities
         .iter()
@@ -157,10 +152,10 @@ fn select_scope<R: Read + Seek>(
         })
         .collect::<Result<_>>()?;
     let suffix = format!("/apticket.{device_class}.im4m");
-    let global_manifests: Vec<String> = archive
-        .file_names()
+    let global_manifests: Vec<String> = archive_names
+        .into_iter()
         .filter(|name| name.starts_with("Firmware/Manifests/") && name.ends_with(&suffix))
-        .map(str::to_owned)
+        .map(std::borrow::Cow::into_owned)
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect();
@@ -864,14 +859,20 @@ fn copy_members<R: Read + Seek>(
 ) -> Result<u64> {
     use zip::{CompressionMethod, write::SimpleFileOptions};
     let mut writer = zip::ZipWriter::new(File::create(part)?);
-    let mut written = 0;
+    let mut written = 0u64;
+    let mut buffer = vec![0; 1024 * 1024];
     for &name in names {
+        ensure!(super::manifest::safe_member(name), "unsafe member {name}");
         let index = archive
             .index_for_name(name)
             .with_context(|| format!("the IPSW lacks {name}"))?;
         if let Some(limit) = limit {
             let member = archive.by_index_raw(index)?;
-            limit.set(member.data_start() + member.compressed_size());
+            let end = member
+                .data_start()
+                .and_then(|start| start.checked_add(member.compressed_size()))
+                .with_context(|| format!("invalid compressed range for {name}"))?;
+            limit.set(end);
         }
         let mut member = archive.by_index(index)?;
         let options = SimpleFileOptions::default()
@@ -880,7 +881,6 @@ fn copy_members<R: Read + Seek>(
             .last_modified_time(member.last_modified().unwrap_or_default());
         writer.start_file(name, options)?;
         let mut count = 0u64;
-        let mut buffer = vec![0; 1024 * 1024];
         loop {
             let size = member
                 .read(&mut buffer)
@@ -888,14 +888,19 @@ fn copy_members<R: Read + Seek>(
             if size == 0 {
                 break;
             }
+            count = count
+                .checked_add(size as u64)
+                .context("member length overflow")?;
+            ensure!(count <= member.size(), "{name} exceeds its declared length");
             writer.write_all(&buffer[..size])?;
-            count += size as u64;
             progress.advance(size as u64);
         }
         ensure!(count == member.size(), "{name} is truncated");
-        written += count;
+        written = written
+            .checked_add(count)
+            .context("copied length overflow")?;
     }
-    writer.set_raw_comment(comment.into());
+    writer.set_raw_comment(comment.into())?;
     writer.finish()?.sync_all()?;
     Ok(written)
 }
@@ -1275,7 +1280,10 @@ mod tests {
         assert!(copied > 0 && !trimmed.with_extension("part").exists());
         let mut archive = ZipArchive::new(File::open(&trimmed)?)?;
         assert_eq!(archive.comment(), RECOVERY_COMMENT);
-        let names: BTreeSet<String> = archive.file_names().map(str::to_owned).collect();
+        let names: BTreeSet<String> = archive
+            .file_names()
+            .map(|name| name.map(std::borrow::Cow::into_owned))
+            .collect::<zip::result::ZipResult<_>>()?;
         for name in [
             BUILD_MANIFEST,
             "kernelcache.release.stelatest",

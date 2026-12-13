@@ -26,6 +26,8 @@ The host CLI is called `silicross`. The [build guide](docs/BUILD.md#cli-and-arti
 The UEFI loader uses firmware services for early discovery and hands off to a freestanding runtime only after platform admission. The runtime models guest devices and integrates Linux driver code with native memory, interrupt and DMA services. The guest graphics research translates AIR to Mesa NIR and uses RADV/ACO for AMD code generation. See the [architecture and build guide](docs/BUILD.md).
 
 - [Build and test](docs/BUILD.md)
+- [Architecture and qualification boundaries](docs/ARCHITECTURE.md)
+- [Development roadmap](docs/ROADMAP.md)
 - [Contribute](CONTRIBUTING.md)
 - [Report vulnerabilities and review hardware boundaries](SECURITY.md)
 - [Research changes](CHANGELOG.md)

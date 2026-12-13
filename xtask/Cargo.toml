@@ -25,16 +25,16 @@ stela-loader.workspace = true
 stela-runtime.workspace = true
 # The LAN peer's frames (`boot::lan::wire`).
 smoltcp = { version = "0.14", default-features = false, features = ["medium-ethernet", "proto-ipv4"] }
-object = { version = "0.37", features = ["read"] }
+object = { version = "0.37", default-features = false, features = ["read", "std"] }
 plist = "1"
 quick-xml = "0.42"
 sha1 = "0.10"
 sha2.workspace = true
 shlex = "2"
-zip = { version = "4", default-features = false, features = ["deflate"] }
+zip.workspace = true
 
 [build-dependencies]
-object = { version = "0.37", features = ["read"] }
+object = { version = "0.37", default-features = false, features = ["read", "std"] }
 
 [lints]
 workspace = true

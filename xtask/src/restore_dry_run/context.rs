@@ -114,7 +114,7 @@ impl Ctx {
             for i in 0..a.len() {
                 let f = a.by_index_raw(i)?;
                 zip.insert(
-                    f.name().to_string(),
+                    f.name()?.into_owned(),
                     (f.size(), f.compression() == zip::CompressionMethod::Stored),
                 );
             }
@@ -235,14 +235,19 @@ impl Ctx {
             "{path} is not stored"
         );
         ensure!(
-            offset + len as u64 <= f.size(),
+            offset
+                .checked_add(len as u64)
+                .is_some_and(|end| end <= f.size()),
             "{path}: range past the end"
         );
-        let start = f.data_start();
+        let start = f
+            .data_start()
+            .and_then(|start| start.checked_add(offset))
+            .with_context(|| format!("invalid stored range for {path}"))?;
         drop(f);
         let mut out = vec![0; len];
-        let mut file = File::open(&self.ipsw)?;
-        file.seek(SeekFrom::Start(start + offset))?;
+        let mut file = a.into_inner();
+        file.seek(SeekFrom::Start(start))?;
         file.read_exact(&mut out)?;
         Ok(out)
     }

@@ -445,7 +445,9 @@ mod tests {
         assert!(total < downloaded + 1024 * 1024, "{total} of {downloaded}");
         let archive = zip::ZipArchive::new(std::fs::File::open(&output)?)?;
         assert_eq!(archive.comment(), INPUTS_COMMENT);
-        let mut kept: Vec<&str> = archive.file_names().collect();
+        let mut kept = archive
+            .file_names()
+            .collect::<zip::result::ZipResult<Vec<_>>>()?;
         kept.sort_unstable();
         assert_eq!(kept, names);
         Ok(())

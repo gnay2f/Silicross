@@ -46,11 +46,13 @@ fn read_limited<R: Read + Seek>(
         member.size() <= maximum,
         "member {name} exceeds {maximum} bytes"
     );
-    let mut bytes = Vec::with_capacity(member.size() as usize);
-    member.take(maximum + 1).read_to_end(&mut bytes)?;
+    let expected = member.size();
+    let read_limit = expected.checked_add(1).context("member length overflow")?;
+    let mut bytes = Vec::new();
+    member.take(read_limit).read_to_end(&mut bytes)?;
     ensure!(
-        bytes.len() as u64 <= maximum,
-        "member {name} exceeds {maximum} bytes"
+        bytes.len() as u64 == expected,
+        "member {name} does not match its declared length"
     );
     Ok(bytes)
 }
@@ -91,8 +93,11 @@ fn hash_member(archive: &mut Archive, name: &str) -> Result<MemberDigest> {
         if count == 0 {
             break;
         }
+        bytes = bytes
+            .checked_add(count as u64)
+            .context("member length overflow")?;
+        ensure!(bytes <= size, "member {name} exceeds its declared length");
         hash.update(&buffer[..count]);
-        bytes += count as u64;
     }
     ensure!(bytes == size, "member {name} is truncated");
     Ok(MemberDigest {
@@ -173,7 +178,11 @@ pub fn extract(image: &Path, name: &str, output: &Path, maximum: u64) -> Result<
     pending.as_file().sync_all()?;
     let receipt = serde_json::json!({"schema_version":1,"archive":image.canonicalize()?.display().to_string(),"member":name,"bytes":bytes,"sha256":hex::encode(hash.finalize()),"zip_crc32_checked":true,
         "note":"Extraction and ZIP CRC only; see the archive download receipt for source-image verification. Manifest digests are not inferred or reinterpreted."});
+    let mut pending_receipt = tempfile::NamedTempFile::new_in(parent)?;
+    serde_json::to_writer_pretty(&mut pending_receipt, &receipt)?;
+    pending_receipt.write_all(b"\n")?;
+    pending_receipt.as_file().sync_all()?;
     crate::efi::persist_new(pending, output)?;
-    stela_engine::write_json(&receipt_path, &receipt)?;
+    crate::efi::persist_new(pending_receipt, &receipt_path)?;
     Ok(receipt)
 }

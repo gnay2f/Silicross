@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 1 security and hosted qualification
+
+- Updated the locked ZIP, TLS and additional affected dependencies, and removed unused object decompression support from the development tool.
+- Bounded ZIP copy and read paths and added extraction regressions for byte limits and existing receipts.
+- Registered the Phoenix2 and retained-native qualification tests with their prerequisites. Restored the independent OpenSSL loopback fixture and added hosted engineering checks to Linux CI.
+- Documented the remaining cryptography advisory, hardware qualification boundaries and the next hosted Phoenix2 milestone.
+
 ## Silicross rebrand
 
 - Continued Stela-AMD as Silicross in the existing repository, with a new project logo and updated attribution and compatibility documentation.
