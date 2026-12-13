@@ -515,63 +515,40 @@ mod tests {
         assert!(!other.exists());
     }
 
-    /// A deterministic generator for the test's ephemeral HPKE key.
-    struct Counter(u64);
-
-    impl hpke::rand_core::RngCore for Counter {
-        fn next_u32(&mut self) -> u32 {
-            self.next_u64() as u32
-        }
-        fn next_u64(&mut self) -> u64 {
-            self.0 = self.0.wrapping_mul(0x9e37_79b9_7f4a_7c15).wrapping_add(1);
-            self.0
-        }
-        fn fill_bytes(&mut self, bytes: &mut [u8]) {
-            for byte in bytes {
-                *byte = self.next_u64() as u8;
-            }
-        }
-    }
-
-    impl hpke::rand_core::CryptoRng for Counter {}
-
     #[test]
-    fn archive_key_unwraps_an_fcs_response_sealed_to_the_recipient() -> Result<()> {
+    fn archive_key_unwraps_an_independently_sealed_fcs_response() -> Result<()> {
         use base64::{Engine, engine::general_purpose::STANDARD};
-        use hpke::{
-            Deserializable, OpModeS, Serializable, aead::AesGcm256, kdf::HkdfSha256,
-            kem::DhP256HkdfSha256, single_shot_seal,
-        };
         use p256::pkcs8::{EncodePrivateKey, LineEnding};
+
+        // OpenSSL 4.0.3 HPKE base mode, DHKEM(P-256, HKDF-SHA256),
+        // HKDF-SHA256 and AES-256-GCM. Synthetic scalar [7; 32], sender
+        // input key material [b'A'; 32], and empty info and AAD.
+        let encapsulated = "BCIe4J5D/gnEzRn+ELVt5acbA5jaR84kIX427SFPZKqNPKI/d29LA4W1KNjZ4+IrMFJ1Tnwsgh8XQYe8x4cwOmk=";
+        let wrapped = "kiuiKBO0ijwac2z/AQaFZ+CCcBJAQI+J/jTCP6eoT+0IcKT+H+p5JDdjHL9XajKJ";
+        let response = |wrapped: &str| {
+            serde_json::json!({
+                "enc-request": encapsulated,
+                "wrapped-key": wrapped,
+            })
+        };
         let secret = p256::SecretKey::from_slice(&[7; 32])?;
         let pem = secret.to_pkcs8_pem(LineEnding::LF)?;
-        let recipient = <DhP256HkdfSha256 as hpke::Kem>::PublicKey::from_bytes(
-            &secret.public_key().to_sec1_bytes(),
-        )
-        .map_err(|error| anyhow::anyhow!("{error:?}"))?;
-        let archive = [0x5a; ARCHIVE_KEY_BYTES];
-        let (encapsulated, wrapped) =
-            single_shot_seal::<AesGcm256, HkdfSha256, DhP256HkdfSha256, _>(
-                &OpModeS::Base,
-                &recipient,
-                &[],
-                &archive,
-                &[],
-                &mut Counter(1),
-            )
-            .map_err(|error| anyhow::anyhow!("{error:?}"))?;
-        let response = serde_json::json!({
-            "enc-request": STANDARD.encode(encapsulated.to_bytes()),
-            "wrapped-key": STANDARD.encode(wrapped),
-        });
+
         let mut header = b"AEA1".to_vec();
         header.extend(1u32.to_le_bytes());
         header.extend(0u32.to_le_bytes());
         let mut metadata = parse(PathBuf::from("archive.aea"), 1 << 20, &header)?;
-        metadata.fcs_response = Some(serde_json::to_vec(&response)?);
-        assert_eq!(archive_key(&metadata, &pem)?.as_slice(), archive);
+        metadata.fcs_response = Some(serde_json::to_vec(&response(wrapped))?);
+        assert_eq!(
+            archive_key(&metadata, &pem)?.as_slice(),
+            [0x5a; ARCHIVE_KEY_BYTES]
+        );
         let other = p256::SecretKey::from_slice(&[9; 32])?.to_pkcs8_pem(LineEnding::LF)?;
         assert!(archive_key(&metadata, &other).is_err());
+        let mut changed = STANDARD.decode(wrapped)?;
+        changed[0] ^= 1;
+        metadata.fcs_response = Some(serde_json::to_vec(&response(&STANDARD.encode(changed)))?);
+        assert!(archive_key(&metadata, &pem).is_err());
         Ok(())
     }
 }

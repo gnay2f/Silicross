@@ -2,6 +2,7 @@
 
 ## Phase 2A Phoenix2 hosted qualification
 
+- Resolved RUSTSEC-2026-0387 in both lockfiles with crypto-bigint 0.7.9 and coordinated P-256, P-384 and HPKE upgrades. Qualified the retained restore verification behavior and the freestanding build.
 - Added a pinned synthetic AIR shader and a hosted GFX1103 execution check that follows RADV submission through CPU interpretation, modeled completion and exact readback for wave32 and wave64.
 - Added deterministic submission, metadata, buffer, allocation, synchronization, interruption and readback failures with resource retirement checks.
 - Documented the Radeon 740M qualification profile and the next hosted milestone for inter-dispatch ordering.

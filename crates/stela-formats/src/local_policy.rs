@@ -463,6 +463,20 @@ mod tests {
     }
 
     #[test]
+    fn accepts_an_openssl_p384_signature_on_the_existing_policy_format() {
+        // OpenSSL 4.0.3 ECDSA/SHA-384 over policy().signed() under synthetic
+        // scalar [1; 48]. Use the valid high-S form to cover legacy signatures.
+        let signature = hex::decode(concat!(
+            "30660231008fec36cf9f96357c7b76a7f315809ec80873f1d481a193cbc4cbd8e4b1c9b1bb09f88df78bfea48325e8a0e4b4614729",
+            "02310084c5cbe88e9e5ac904c67ffd476213f88b52413ca73294815fc7fe3aa8fa064b9989d8f1bdc1cc9433414fb8fb568fe9",
+        ))
+        .unwrap();
+        let file = policy().file(&signature);
+        assert_eq!(verify(&file, key(1).verifying_key()), Ok(policy()));
+        assert_eq!(verify(&file, key(2).verifying_key()), Err(Error::Signature));
+    }
+
+    #[test]
     fn a_signed_policy_reads_back_under_its_key_alone() {
         let file = sign(&policy(), &key(1));
         assert_eq!(verify(&file, key(1).verifying_key()), Ok(policy()));

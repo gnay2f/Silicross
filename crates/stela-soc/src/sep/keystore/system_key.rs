@@ -24,7 +24,7 @@ use super::{
 use crate::Result;
 use alloc::{format, string::String};
 use hmac::{Hmac, Mac};
-use p256::{SecretKey, elliptic_curve::sec1::ToEncodedPoint};
+use p256::{SecretKey, elliptic_curve::sec1::ToSec1Point};
 use sha2::{Digest, Sha384};
 use stela_contracts::refuse;
 use stela_crypto::Sha256;
@@ -129,7 +129,7 @@ impl SystemKeys {
             PublicQuery::Identity => {
                 if self.identity.is_none() {
                     let secret = identity_secret(&self.root)?;
-                    let point = secret.public_key().to_encoded_point(false);
+                    let point = secret.public_key().to_sec1_point(false);
                     let mut public = [0; PUBLIC_BYTES];
                     public.copy_from_slice(point.as_bytes());
                     self.identity = Some((secret, public));
@@ -174,7 +174,7 @@ fn local_signing_public(root: &[u8; 32]) -> Result<[u8; LOCAL_SIGNING_PUBLIC_BYT
                 .finalize(),
         ));
         if let Ok(secret) = p384::SecretKey::from_slice(candidate.as_ref()) {
-            let point = secret.public_key().to_encoded_point(false);
+            let point = secret.public_key().to_sec1_point(false);
             let mut public = [0; LOCAL_SIGNING_PUBLIC_BYTES];
             public.copy_from_slice(point.as_bytes());
             return Ok(public);

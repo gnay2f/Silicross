@@ -23,7 +23,7 @@ use p256::{
     elliptic_curve::{
         bigint::U256,
         ff::PrimeField,
-        sec1::ToEncodedPoint,
+        sec1::ToSec1Point,
         subtle::{Choice, ConditionallySelectable},
     },
 };
@@ -133,7 +133,7 @@ impl ReferenceKey {
     pub(super) fn public(&self) -> [u8; 65] {
         self.secret
             .public_key()
-            .to_encoded_point(false)
+            .to_sec1_point(false)
             .as_bytes()
             .try_into()
             .unwrap()
@@ -151,7 +151,7 @@ impl ReferenceKey {
     }
 
     fn compact_public(&self) -> [u8; 32] {
-        self.secret.public_key().to_encoded_point(false).as_bytes()[1..33]
+        self.secret.public_key().to_sec1_point(false).as_bytes()[1..33]
             .try_into()
             .unwrap()
     }
@@ -171,7 +171,7 @@ fn derive(root: &[u8; 32], kind: u32, options: u32, seed: &[u8; SEED_BYTES]) -> 
             // Apple's compact convention is min(y, p-y), not SEC1 parity.
             // Select the corresponding scalar (d or n-d), preserving the
             // private/public pair. The compared coordinates are public.
-            let point = secret.public_key().to_encoded_point(false);
+            let point = secret.public_key().to_sec1_point(false);
             let y = U256::from_be_slice(point.y().unwrap());
             let negate = Choice::from(u8::from(PRIME.wrapping_sub(&y) < y));
             let scalar = Zeroizing::new(secret.to_nonzero_scalar());
@@ -312,10 +312,10 @@ pub(super) mod tests {
             "84641805873d19004fe67ed956aff5ddfe2163da2a67baa0397dc7bb171f7a90"
         );
         assert_eq!(
-            hex::encode(key.secret.public_key().to_encoded_point(false).as_bytes()),
+            hex::encode(key.secret.public_key().to_sec1_point(false).as_bytes()),
             "0443658ba6913576edf77f94f53448373f63763627e7c922a2b7b672dfd8f7b506286720afdd19c28248338e96fd849231ea20e76cd54b340cd337f74f318717a5"
         );
-        let point = key.secret.public_key().to_encoded_point(false);
+        let point = key.secret.public_key().to_sec1_point(false);
         let y = U256::from_be_slice(point.y().unwrap());
         assert!(y < PRIME.wrapping_sub(&y));
         assert!(

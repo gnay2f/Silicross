@@ -24,16 +24,16 @@ use super::{
 use crate::Mac;
 use alloc::vec::Vec;
 use p256::{
-    AffinePoint, EncodedPoint, FieldBytes, FieldElement, NistP256, ProjectivePoint, Scalar, U256,
+    AffinePoint, FieldBytes, NistP256, ProjectivePoint, Scalar, Sec1Point, U256,
     elliptic_curve::{
         Curve, Field, PrimeField,
-        bigint::Encoding,
-        generic_array::GenericArray,
-        hash2curve::{FromOkm, MapToCurve},
+        array::Array,
+        ops::Reduce,
         point::DecompressPoint,
-        sec1::{FromEncodedPoint, ToEncodedPoint},
+        sec1::{FromSec1Point, ToSec1Point},
         subtle::{Choice, ConditionallySelectable, ConstantTimeEq},
     },
+    hash2curve::MapToCurve,
 };
 use zeroize::{Zeroize, Zeroizing};
 
@@ -143,8 +143,10 @@ fn hunt_and_peck(password: &[u8], a: Mac, b: Mac) -> Result<ProjectivePoint, Err
         }
         let seed = Zeroizing::new(hmac_sha256(&base, &[password, &[counter]]));
         let value = kdf_sha256(&seed[..], b"SAE Hunting and Pecking", &PRIME, 32);
-        let candidate =
-            AffinePoint::decompress(FieldBytes::from_slice(&value), Choice::from(seed[31] & 1));
+        let candidate = AffinePoint::decompress(
+            <&FieldBytes>::try_from(&value[..]).expect("P-256 KDF yields 32 bytes"),
+            Choice::from(seed[31] & 1),
+        );
         let take = candidate.is_some() & !found;
         element = AffinePoint::conditional_select(
             &element,
@@ -187,7 +189,8 @@ impl Template {
             let mut value = Zeroizing::new([0; 48]);
             value[..32].copy_from_slice(&first[..]);
             value[32..].copy_from_slice(&second[..16]);
-            FieldElement::from_okm(GenericArray::from_slice(&value[..])).map_to_curve()
+            let material: &Array<_, _> = (&*value).into();
+            NistP256::map_to_curve(Reduce::reduce(material))
         };
         Self(map(b"SAE Hash to Element u1 P1") + map(b"SAE Hash to Element u2 P2"))
     }
@@ -281,7 +284,7 @@ impl core::fmt::Debug for Exchange {
 fn random_scalar(random: &mut dyn FnMut() -> [u8; 32]) -> Result<Scalar, Error> {
     for _ in 0..MAX_ROUNDS {
         let bytes = Zeroizing::new(random());
-        let scalar = Option::<Scalar>::from(Scalar::from_repr(*FieldBytes::from_slice(&bytes[..])));
+        let scalar = Option::<Scalar>::from(Scalar::from_repr(FieldBytes::from(*bytes)));
         if let Some(scalar) = scalar.filter(|scalar| !small(scalar)) {
             return Ok(scalar);
         }
@@ -296,7 +299,7 @@ fn small(scalar: &Scalar) -> bool {
 
 fn encode(scalar: &Scalar, element: &AffinePoint, out: &mut Vec<u8>) {
     out.extend_from_slice(&scalar.to_repr());
-    let point = element.to_encoded_point(false);
+    let point = element.to_sec1_point(false);
     out.extend_from_slice(point.x().expect("an element is a finite point"));
     out.extend_from_slice(point.y().expect("an element is a finite point"));
 }
@@ -536,7 +539,7 @@ impl Exchange {
         if bool::from(secret.is_identity()) {
             return Err(Error::Secret);
         }
-        let point = secret.to_encoded_point(false);
+        let point = secret.to_sec1_point(false);
         let shared = Zeroizing::new(*point.x().ok_or(Error::Secret)?);
         let keyseed = Zeroizing::new(hmac_sha256(&[0; 32], &[&shared[..]]));
         let sum = (self.own_scalar + scalar).to_repr();
@@ -641,19 +644,19 @@ fn parse_commit(data: &[u8]) -> Result<(Scalar, AffinePoint), Error> {
     if u16::from_le_bytes([fixed[0], fixed[1]]) != GROUP {
         return Err(Error::Group);
     }
-    let scalar = Option::<Scalar>::from(Scalar::from_repr(*FieldBytes::from_slice(
-        &fixed[2..2 + SCALAR_BYTES],
-    )))
+    let scalar = Option::<Scalar>::from(Scalar::from_repr(
+        FieldBytes::try_from(&fixed[2..2 + SCALAR_BYTES]).map_err(|_| Error::Scalar)?,
+    ))
     .filter(|scalar| !small(scalar))
     .ok_or(Error::Scalar)?;
     let coordinates = &fixed[2 + SCALAR_BYTES..];
-    let point = EncodedPoint::from_affine_coordinates(
-        FieldBytes::from_slice(&coordinates[..32]),
-        FieldBytes::from_slice(&coordinates[32..]),
+    let point = Sec1Point::from_affine_coordinates(
+        <&FieldBytes>::try_from(&coordinates[..32]).map_err(|_| Error::Element)?,
+        <&FieldBytes>::try_from(&coordinates[32..]).map_err(|_| Error::Element)?,
         false,
     );
-    let element = Option::<AffinePoint>::from(AffinePoint::from_encoded_point(&point))
-        .ok_or(Error::Element)?;
+    let element =
+        Option::<AffinePoint>::from(AffinePoint::from_sec1_point(&point)).ok_or(Error::Element)?;
     Ok((scalar, element))
 }
 

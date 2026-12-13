@@ -3,8 +3,8 @@
 //! No private keys, signing, padding recovery or permissive ASN.1 decoding.
 use crate::der::{self, sequence, unsigned};
 use crypto_bigint::{
-    Encoding, U4096,
-    modular::runtime_mod::{DynResidue, DynResidueParams},
+    Encoding, Odd, U4096,
+    modular::{FixedMontyForm, FixedMontyParams},
 };
 use sha2::{Digest, Sha384};
 use stela_crypto::Sha256;
@@ -76,7 +76,7 @@ pub enum Hash {
 }
 
 pub struct Key {
-    modulus: U4096,
+    modulus: Odd<U4096>,
     bytes: usize,
 }
 
@@ -111,7 +111,7 @@ impl Key {
         let mut padded = [0; MAX_BYTES];
         padded[MAX_BYTES - modulus.len()..].copy_from_slice(modulus);
         Ok(Self {
-            modulus: U4096::from_be_bytes(padded),
+            modulus: Odd::new(U4096::from_be_bytes(padded.into())).expect("checked odd modulus"),
             bytes: modulus.len(),
         })
     }
@@ -125,12 +125,12 @@ impl Key {
         }
         let mut padded = [0; MAX_BYTES];
         padded[MAX_BYTES - self.bytes..].copy_from_slice(signature);
-        let s = U4096::from_be_bytes(padded);
-        if s >= self.modulus {
+        let s = U4096::from_be_bytes(padded.into());
+        if s >= *self.modulus.as_ref() {
             return Err(Error::RepresentativeRange);
         }
-        let params = DynResidueParams::new(&self.modulus);
-        let recovered = DynResidue::new(&s, params)
+        let params = FixedMontyParams::new(self.modulus);
+        let recovered = FixedMontyForm::new(&s, &params)
             .pow_bounded_exp(&U4096::from_u64(65537), 17)
             .retrieve()
             .to_be_bytes();
@@ -148,7 +148,7 @@ impl Key {
         expected[separator] = 0;
         expected[separator + 1..separator + 1 + prefix.len()].copy_from_slice(prefix);
         expected[MAX_BYTES - digest.len()..].copy_from_slice(&digest);
-        if recovered != expected {
+        if recovered.as_ref() != expected {
             return Err(Error::SignatureMismatch);
         }
         Ok(())

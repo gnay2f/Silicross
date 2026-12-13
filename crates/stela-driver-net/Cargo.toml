@@ -24,7 +24,7 @@ stela-crypto = { path = "../stela-crypto" }
 # WPA2-Personal: PBKDF2/PRF/MIC over HMAC-SHA1 and HMAC-SHA256.
 hmac = { version = "0.12", default-features = false }
 # WPA3-Personal: SAE over P-256, hash-to-element through its simplified SWU map.
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "expose-field", "hash2curve"] }
+p256 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "hash2curve"] }
 # Cryptographic MIC comparison retains an explicit optimization barrier.
 subtle = { version = "2.6", default-features = false }
 # Retained source GTK/IGTK batch material must clear after actual retirement.

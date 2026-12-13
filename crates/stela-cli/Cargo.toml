@@ -40,11 +40,11 @@ stela-loader.workspace = true
 aes = "0.8"
 base64 = "0.22"
 ctr = "0.9"
-getrandom = "0.2"
+getrandom = { version = "0.2", features = ["std"] }
 hkdf = "0.12"
 hmac = "0.12"
-hpke ={ version = "0.13", default-features = false, features = ["alloc", "p256"] }
-p256 = { version = "0.13", features = ["pkcs8", "pem"] }
+hpke ={ version = "=0.15.2", default-features = false, features = ["alloc", "nistp", "aes"] }
+p256 = { version = "=0.14.0", features = ["pkcs8", "pem"] }
 plist = "1"
 zeroize = "1"
 libc.workspace = true

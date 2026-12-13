@@ -44,10 +44,10 @@ fn checked_mbed_exchange_agrees_with_independent_stable_implementations() {
     );
     drop(key);
     assert_eq!(OUTSTANDING.load(Ordering::Acquire), 0);
-    use p256::elliptic_curve::sec1::ToEncodedPoint;
+    use p256::elliptic_curve::sec1::ToSec1Point;
     let mut key = Key::new(Group::P256, Fill::fixture()).unwrap();
     let peer = p256::SecretKey::from_slice(&[0x45; 32]).unwrap();
-    let public = peer.public_key().to_encoded_point(false);
+    let public = peer.public_key().to_sec1_point(false);
     let ours = p256::PublicKey::from_sec1_bytes(key.public()).unwrap();
     let expected = p256::ecdh::diffie_hellman(peer.to_nonzero_scalar(), ours.as_affine());
     assert_eq!(

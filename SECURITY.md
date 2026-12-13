@@ -8,7 +8,9 @@ The public source snapshot is an experimental research branch. It has no support
 
 The Phase 1 lockfiles update `zip` to 9.9.0 and `rustls` to 0.23.49, beyond the affected versions for the recorded Dependabot alerts. The update also addresses additional RustSec findings in the hosted and UEFI dependency graphs. [ZIP advisory](https://github.com/advisories/GHSA-m665-v7pm-7grj) · [Rustls security fixes](https://github.com/rustls/rustls/releases/tag/v%2F0.23.49)
 
-RUSTSEC-2026-0387 remains open in both lockfiles through `crypto-bigint` 0.5.5. Upgrading it requires coordinating the restore-format verifier and the P-256/P-384 dependency stack, then requalifying cryptographic behavior. RustSec also reports `paste` as unmaintained in the UEFI lockfile. [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
+Phase 2A addresses RUSTSEC-2026-0387 in both lockfiles with `crypto-bigint` 0.7.9. The affected 0.5.5 dependency reached restore verification directly through `stela-formats` RSA and indirectly through `elliptic-curve` via P-256 and P-384. These curves serve the SEP keystore and policy, WPA3 SAE, the TLS peer path, and host-only restore HPKE. The migration preserves the public RSA modulus, exponent and signature checks, the SAE wire format, and the restore HPKE suite and authentication checks. The freestanding target selects the upstream software SHA-2 backend. [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
+
+The audit still reports the unmaintained `paste` crate in the UEFI graph. It also reports yanked `serde`, `serde_core` and `serde_derive` 1.0.229 in both graphs, and yanked `pin-project-lite` 0.2.17 in the hosted graph.
 
 Run `cargo audit -f Cargo.lock` and `cargo audit -f crates/stela-boot/Cargo.lock` against a current RustSec database. Report the database revision and distinguish unresolved vulnerabilities from maintenance advisories. Use the private reporting workflow above for newly discovered security issues.
 

@@ -12,7 +12,7 @@ fn hex(text: &str) -> Vec<u8> {
 }
 
 fn scalar(text: &str) -> Scalar {
-    Scalar::from_repr(*FieldBytes::from_slice(&hex(text))).unwrap()
+    Scalar::from_repr(FieldBytes::try_from(hex(text).as_slice()).unwrap()).unwrap()
 }
 
 const PASSWORD: &[u8] = b"mekmitasdigoat";
@@ -81,7 +81,7 @@ fn hash_to_element_derives_the_annex_j_password_element() {
             Mac([0x00, 0x0b, 0x6b, 0xd9, 0x02, 0x46]),
         )
         .to_affine()
-        .to_encoded_point(false);
+        .to_sec1_point(false);
     assert_eq!(
         element.x().unwrap()[..],
         hex("c93049b9e64000f848201649e999f2b5c22dea69b5632c9df4d633b8aa1f6c1e")
