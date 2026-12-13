@@ -12,6 +12,7 @@ mod llvm;
 mod mesa;
 mod metal_suite;
 mod nvk;
+mod phoenix2;
 mod radv;
 mod radv_archive;
 mod radv_identity;
@@ -124,6 +125,9 @@ pub enum Command {
         /// Maximum parallel native compiler processes.
         #[arg(long, default_value_t = 8, value_parser = clap::value_parser!(u16).range(1..))]
         jobs: u16,
+        /// Run only the bounded Phoenix2 execution and fault qualification.
+        #[arg(long)]
+        phoenix2_only: bool,
     },
     /// Differential testing of the Metal stack: plan the suite's assertions,
     /// prove them on a Mac, carry them to a guest and check its results.
@@ -168,7 +172,10 @@ pub fn run(command: Command) -> Result<()> {
         // `stela.efi` carries the kext it links against each boot's kernel.
         Command::Nvk { jobs } => build_nvk(jobs),
         Command::AnvTest { jobs } => anv::test(jobs),
-        Command::RadvTest { jobs } => radv::test(jobs),
+        Command::RadvTest {
+            jobs,
+            phoenix2_only,
+        } => radv::test(jobs, phoenix2_only),
         Command::MetalSuite(command) => metal_suite::run(command),
         Command::Llvm { jobs, test } => llvm::build(&toolchain::discover()?, jobs, test),
     }

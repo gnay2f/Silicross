@@ -3,6 +3,7 @@
  * that record and the PCI, GC, CU and memory measurements in ally/evidence.
  * Firmware versions and unmeasured DRM properties remain fixture values. */
 #include <string.h>
+#include <unistd.h>
 
 #define drm_shim_driver_init mesa_amdgpu_shim_init
 void mesa_amdgpu_shim_init(void);
@@ -82,4 +83,27 @@ void drm_shim_driver_init(void)
    shim_device.version_minor = 54;
    shim_device.version_patchlevel = 0;
    drm_shim_pci_device_setup(0x1002, 0x15c8, "0000:04:00.0", "amdgpu");
+}
+
+/* Give the execution model access only to real backing bytes of a shim BO.
+ * Neither the numeric GEM handle nor a synthetic VA is a host pointer. */
+__attribute__((visibility("default"))) bool
+stela_phoenix2_bo_io(int fd, uint32_t handle, uint64_t offset, void *bytes, size_t size, bool write);
+bool
+stela_phoenix2_bo_io(int fd, uint32_t handle, uint64_t offset, void *bytes, size_t size, bool write)
+{
+   struct shim_fd *file = drm_shim_fd_lookup(fd);
+   if (!file || amdgpu_dev != &phoenix2)
+      return false;
+   struct shim_bo *bo = drm_shim_bo_lookup(file, handle);
+   if (!bo)
+      return false;
+   bool ok = offset <= bo->size && size <= bo->size - offset;
+   if (ok) {
+      ssize_t done = write ? pwrite(shim_device.mem_fd, bytes, size, bo->mem_addr + offset)
+                           : pread(shim_device.mem_fd, bytes, size, bo->mem_addr + offset);
+      ok = done >= 0 && (size_t)done == size;
+   }
+   drm_shim_bo_put(bo);
+   return ok;
 }

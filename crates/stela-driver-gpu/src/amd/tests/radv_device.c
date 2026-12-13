@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <unistd.h>
 
 #include <vulkan/vulkan.h>
 
@@ -40,6 +41,7 @@
 #include "util/blob.h"
 #include "radv_physical_device.h"
 #include "radv_device_shader.h"
+#include "phoenix2_execute.h"
 #include "vk_internal_exts.h"
 
 #define CHECK(condition)                                                                       \
@@ -162,7 +164,8 @@ int __wrap_ioctl(int fd, unsigned long request, ...)
 		errno = ETIME;
 		return -1;
 	}
-	return __real_ioctl(fd, request, argument);
+	return phoenix2_model_active() ? phoenix2_model_ioctl(fd, request, argument, __real_ioctl)
+	                               : __real_ioctl(fd, request, argument);
 }
 
 /* How often the libdrm stand-in asked for the device: never would mean
@@ -388,10 +391,17 @@ static void qualify_pipeline_cache(VkDevice device, PFN_vkGetDeviceProcAddr get_
 
 int main(int argc, char **argv)
 {
-	CHECK(argc == 2 || argc == 3);
+	CHECK(argc == 2 || argc == 3 || argc == 6);
+	const bool execution = argc == 6;
 	const char *fault = argc == 3 ? argv[2] : "";
 	CHECK(stela_amdgpu_test_shim && stela_amdgpu_test_shim());
 	phoenix2 = !strcmp(argv[1], "phoenix2");
+	if (execution) {
+		CHECK(phoenix2 && !strcmp(argv[2], "execute"));
+		CHECK(!strcmp(argv[3], "32") || !strcmp(argv[3], "64"));
+		CHECK(access("/dev/dri", F_OK) == -1 && errno == ENOENT);
+		phoenix2_model_start(argv[4]);
+	}
 	VkPhysicalDeviceType expected_type = !strcmp(argv[1], "discrete")
 						     ? VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
 						     : VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU;
@@ -512,14 +522,19 @@ int main(int argc, char **argv)
 
 	const char *air_path = getenv("STELA_AIR_QUAL_NIR");
 	CHECK(!air_path || phoenix2);
+	VkPhysicalDeviceBufferDeviceAddressFeatures buffer_address = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES,
+		.bufferDeviceAddress = VK_TRUE,
+	};
 	VkPhysicalDeviceSubgroupSizeControlFeatures subgroup_control = {
+		.pNext = execution ? &buffer_address : NULL,
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_FEATURES,
 		.subgroupSizeControl = VK_TRUE,
 	};
 	VkPhysicalDeviceTimelineSemaphoreFeatures timeline = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES,
 		.timelineSemaphore = VK_TRUE,
-		.pNext = air_path ? &subgroup_control : NULL,
+		.pNext = air_path || execution ? &subgroup_control : NULL,
 	};
 	VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR executables = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_EXECUTABLE_PROPERTIES_FEATURES_KHR,
@@ -550,6 +565,15 @@ int main(int argc, char **argv)
 		printf("Phoenix2 context creation failed with VkResult %d, retrying\n", refused);
 	}
 	VK(vkCreateDevice(physical, &device_info, NULL, &device));
+	if (execution) {
+		int result = phoenix2_execute(physical, device, family, vkGetDeviceProcAddr,
+		                              vkGetPhysicalDeviceMemoryProperties,
+		                              options[MESA_SHADER_COMPUTE], atoi(argv[3]), argv[5]);
+		PFN_vkDestroyDevice destroy = (PFN_vkDestroyDevice)vkGetDeviceProcAddr(device, "vkDestroyDevice");
+		destroy(device, NULL);
+		vkDestroyInstance(instance, NULL);
+		return phoenix2_model_finish() ? result : 1;
+	}
 #define DEVICE(name) PFN_##name name = (PFN_##name)vkGetDeviceProcAddr(device, #name)
 	DEVICE(vkGetDeviceQueue);
 	DEVICE(vkCreateShaderModule);

@@ -8,7 +8,7 @@ An experimental open-source Apple Silicon compatibility layer for x86-64 systems
 
 Silicross, formerly Stela-AMD, is an independently maintained derivative of [Stela](https://github.com/tylertms/Stela). Silicross is not endorsed by or affiliated with the original Stela creator, Apple, or AMD.
 
-The AMD work focuses on RDNA 3, especially the Phoenix2 Radeon 740M (GFX1103) in the Ryzen Z1 ASUS ROG Ally. It studies what would be needed to run a translated guest with AMD graphics, display and USB services.
+The AMD work focuses on RDNA 3, especially the Phoenix2 Radeon 740M (GFX1103) in the ASUS ROG Ally RC71L with Ryzen Z1 non-Extreme. It studies what would be needed to run a translated guest with AMD graphics, display and USB services.
 
 > [!WARNING]
 > **Physical execution is unsupported.** Keep this snapshot to unprivileged host tests and isolated virtual machines. Do not boot its EFI applications on physical hardware or change firmware, Secure Boot, IOMMU, or storage configuration. See the [hardware boundaries](SECURITY.md#hardware-safety).
@@ -16,7 +16,7 @@ The AMD work focuses on RDNA 3, especially the Phoenix2 Radeon 740M (GFX1103) in
 | Area | Current status |
 | --- | --- |
 | UEFI and CPU translation | Source implements a 64-bit UEFI loader, an arm64e-to-x86-64 translator and an Apple Silicon platform model. The full runtime refuses an unproven DMA handoff before exiting firmware boot services. |
-| Phoenix2 enablement | Firmware length and SHA-256 checks, GPU feature gating and Radeon 740M compatibility code are implemented. Vendor firmware is obtained separately under vendor terms. |
+| Phoenix2 enablement | Firmware length and SHA-256 checks, GPU feature gating and Radeon 740M compatibility code are implemented. Vendor firmware is obtained separately under vendor terms. The [hosted execution fixture](docs/PHOENIX2.md) verifies one synthetic shader on the CPU for both GFX1103 wave widths. |
 | RDNA 3 and shader research | The experimental AMDGPU and Mesa RADV build path includes archive identity checks. Hosted research exercised a synthetic AIR-to-NIR corpus and GFX1103 ACO wave32 and wave64 code generation. Physical Stela GPU submission and guest Metal acceleration remain unqualified. |
 | ASUS ROG Ally development | Earlier work exercised host Vulkan through Fedora's installed driver, isolated OVMF discovery and hosted Phoenix2 xHCI and AX88179 USB Ethernet fixtures. Ally display integration remains on hold. Physical USB and guest networking on the device are unqualified. |
 | Native runtime | Continuous DMA ownership across firmware exit remains unimplemented for AMD-Vi and Intel VT-d. Physical GPU takeover, display, accelerated graphics and end-to-end macOS boot are unsupported by this snapshot. |

@@ -4,16 +4,13 @@
 
 Keep locked builds and host suites green on Linux, macOS and Windows. Check both Rust lockfiles against a dated advisory database. Exercise archive size and output handling, authenticated TLS, the pre-exit DMA refusal, Phoenix2 xHCI profiles, and oracle inventory integrity in hosted CI. Target full agreement between the ignored-test declarations and the manifest. Track any remaining dependency advisory with its dependency path and upgrade gate.
 
-## Next milestone · Repeatable hosted Phoenix2 submission and readback
+## Phase 2A · Phoenix2 execution model
 
-This is the next implementation target because the repository already contains pinned firmware recipes, a native-archive admission check, synthetic AIR shaders and a hosted RADV/DRM-shim harness. The milestone uses those interfaces to establish one repeatable sequence from shader translation through readback.
+Qualify a pinned synthetic shader from AIR through NIR, RADV and ACO on the GFX1103 profile. Submit both wave modes to an isolated DRM shim, interpret the submitted machine code on the CPU, compare the readback with an independent reference, and account for modeled resources after success and injected failures. See the [scope and reproduction instructions](PHOENIX2.md).
 
-1. Bind a checked-in synthetic workload, archive manifest and expected output digests to a source revision and toolchain identity.
-2. Run the same workload in GFX1103 wave32 and wave64. Record an exact output comparison and the wrapper's completion status for each mode.
-3. Add refusal cases for failed submission and missing completion. Require deterministic failures and evidence that the fixture retires each simulated allocation and fence.
-4. Repeat from a clean checkout in an isolated hosted environment. Record inputs, results and limitations in a public receipt with machine-specific identifiers removed.
+## Next milestone · Checked dispatch ordering
 
-Success is a repeatable hosted result. Physical graphics, panel takeover and guest boot continue to require the [hardware safety gates](../SECURITY.md#hardware-safety).
+Add a second, independently specified shader that consumes the first dispatch's output in another buffer. Use both wave widths and vary workgroup count, then compare both buffers with exact reference bytes. Cover missing inter-dispatch dependency and canceled completion, and reject early visibility. Validate declared memory ranges and prove both allocations and their synchronization objects are retired. Keep these checks inside the isolated hosted harness.
 
 ## Later gates
 

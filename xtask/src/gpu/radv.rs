@@ -51,7 +51,7 @@ const USED: &str = "amdgpu ioctls:";
 /// undefined.
 const SHIM: &str = "src/amd/drm-shim/libamdgpu_noop_drm_shim.so";
 
-pub fn test(jobs: u16) -> Result<()> {
+pub fn test(jobs: u16, phoenix2_only: bool) -> Result<()> {
     let directory = build_directory("radv-host");
     let build = directory.join("build");
     let output = directory.join("test");
@@ -123,7 +123,8 @@ pub fn test(jobs: u16) -> Result<()> {
             .args(&targets)
             .env("PATH", &path),
     )?;
-    let program = link_test(&build, &output, &link, &tools.glslang.0)?;
+    let llvm = air_llvm()?;
+    let program = link_test(&build, &output, &link, &tools.glslang.0, &llvm)?;
     let registered = hosted::registered_ioctls(
         &fs::read_to_string(third_party("linux").join("drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c"))?,
         "AMDGPU_",
@@ -148,17 +149,19 @@ pub fn test(jobs: u16) -> Result<()> {
             .current_dir(&build)
             .args(&words[1..]),
     )?;
+    super::phoenix2::qualify(&build, &output, &program, &shim, &llvm, &id, &identity)?;
+    if phoenix2_only {
+        return Ok(());
+    }
     let mut failures = Vec::new();
     for (device, name, discrete) in DEVICES {
-        let run = Command::new("timeout")
-            .arg("120")
+        let run = super::phoenix2::isolated(&shim)
             .arg(&program)
             .arg(match (device, discrete) {
                 ("phoenix2", _) => "phoenix2",
                 (_, true) => "discrete",
                 _ => "integrated",
             })
-            .env("LD_PRELOAD", &shim)
             .env("AMDGPU_GPU_ID", device)
             .stdin(Stdio::null())
             .output()?;
@@ -206,11 +209,9 @@ pub fn test(jobs: u16) -> Result<()> {
         failures.join("\n")
     );
     for fault in ["context", "allocation", "gpu-va", "rejected", "unavailable"] {
-        let run = Command::new("timeout")
-            .arg("30")
+        let run = super::phoenix2::isolated(&shim)
             .arg(&program)
             .args(["phoenix2", fault])
-            .env("LD_PRELOAD", &shim)
             .env("AMDGPU_GPU_ID", "phoenix2")
             .stdin(Stdio::null())
             .output()?;
@@ -269,11 +270,9 @@ fn metal_open(build: &Path, output: &Path, link: &[String], shim: &Path, jobs: u
                 .flatten()
         })
         .context("Cargo did not emit the Metal fixture test binary")?;
-    let run = Command::new("timeout")
-        .arg("300")
+    let run = super::phoenix2::isolated(shim)
         .arg(executable)
         .args([TEST, "--exact", "--ignored", "--nocapture"])
-        .env("LD_PRELOAD", shim)
         .env("AMDGPU_GPU_ID", "phoenix2")
         .env("STELA_RADV_HOST_LIBRARY", library)
         .stdin(Stdio::null())
@@ -350,25 +349,7 @@ fn link_library(build: &Path, output: &Path, link: &[String], llvm: &Path) -> Re
                 .map(|source| (third_party(source), defines.clone())),
         );
     }
-    let compiler = sources.join("compiler");
-    let includes: Vec<String> = [
-        compiler.clone(),
-        compiler.join("llvm/include"),
-        third_party("llvm").join("llvm/include"),
-        sources.clone(),
-    ]
-    .iter()
-    .map(|include| format!("-I{}", include.display()))
-    .chain([
-        exported,
-        "-Wno-missing-prototypes".to_owned(),
-        "-Wno-vla".to_owned(),
-    ])
-    .collect();
-    units.extend(
-        AIR.iter()
-            .map(|name| (compiler.join(format!("{name}.c")), includes.clone())),
-    );
+    units.extend(air_units(&sources, &[]));
     let mut objects = Vec::new();
     for (source, flags) in units {
         let object = objects_directory.join(
@@ -394,8 +375,41 @@ fn link_library(build: &Path, output: &Path, link: &[String], llvm: &Path) -> Re
     Ok(library)
 }
 
+fn air_units(sources: &Path, additional: &[&str]) -> Vec<(PathBuf, Vec<String>)> {
+    let compiler = sources.join("compiler");
+    let includes: Vec<String> = [
+        compiler.clone(),
+        compiler.join("llvm/include"),
+        third_party("llvm").join("llvm/include"),
+        sources.to_path_buf(),
+    ]
+    .iter()
+    .map(|path| format!("-I{}", path.display()))
+    .chain([
+        "-fvisibility=default".into(),
+        "-Wno-missing-prototypes".into(),
+        "-Wno-vla".into(),
+    ])
+    .collect();
+    AIR.iter()
+        .map(|name| compiler.join(format!("{name}.c")))
+        .chain(
+            additional
+                .iter()
+                .map(|name| sources.join(format!("amd/tests/{name}.c"))),
+        )
+        .map(|path| (path, includes.clone()))
+        .collect()
+}
+
 /// Builds the test program; its path.
-fn link_test(build: &Path, output: &Path, link: &[String], glslang: &Path) -> Result<PathBuf> {
+fn link_test(
+    build: &Path,
+    output: &Path,
+    link: &[String],
+    glslang: &Path,
+    llvm: &Path,
+) -> Result<PathBuf> {
     let sources = gpu();
     crate::tools::exec(
         Command::new(glslang)
@@ -447,6 +461,10 @@ fn link_test(build: &Path, output: &Path, link: &[String], glslang: &Path) -> Re
                 .map(|source| (third_party(source), defines.clone())),
         );
     }
+    units.extend(air_units(
+        &sources,
+        &["phoenix2_execute", "phoenix2_model", "phoenix2_isa"],
+    ));
     let mut objects = Vec::new();
     for (source, flags) in units {
         let object = output.join(
@@ -464,7 +482,14 @@ fn link_test(build: &Path, output: &Path, link: &[String], glslang: &Path) -> Re
     // Every ioctl the linked code makes passes the program's count first.
     let extra = [
         "-Wl,--wrap=ioctl".to_owned(),
+        "-Wl,--wrap=mmap64".to_owned(),
+        "-Wl,--wrap=munmap".to_owned(),
         hosted::host_libdrm()?.display().to_string(),
+        llvm.display().to_string(),
+        format!(
+            "-Wl,-rpath,{}",
+            llvm.parent().context("LLVM directory")?.display()
+        ),
     ];
     let words = hosted::program_link(link, &program, &objects, &extra);
     crate::tools::exec(Command::new(&words[0]).current_dir(build).args(&words[1..]))?;
