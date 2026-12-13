@@ -27,7 +27,7 @@ cargo build --locked -p stela-loader --no-default-features --target x86_64-unkno
 
 The host suites cover firmware metadata, the boot-core refusal logic, format and TLS fixtures, and CLI behavior. The UEFI target command builds a freestanding loader library. In a sandbox that blocks loopback sockets, TLS peer tests may require an isolated environment that permits loopback. The synthetic TLS private keys are public test fixtures for loopback, never production identities. The tiny APFS volumes contain generated test content. Their generators sit alongside them in `crates/stela-formats/tests/fixtures/apfs/`.
 
-For the independent TLS peer, use Python 3 linked against OpenSSL, with loopback available:
+For the independent TLS peer, use a Python linked against OpenSSL that can select X25519 with `SSLContext.set_ecdh_curve`. CI uses Python 3.14.5. Run it with loopback available:
 
 ```sh
 STELA_TEST_OPENSSL_PYTHON="$(command -v python3)" cargo test --locked -p stela-tls independent_openssl_protocol_peer_accepts_every_suite_and_key_exchange -- --ignored

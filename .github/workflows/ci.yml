@@ -120,6 +120,12 @@ jobs:
           name="$(plutil -extract CFBundleDisplayName raw -o - "${apps[0]}/Contents/Info.plist")"
           test "$name" = Silicross
 
+      - name: Set up the OpenSSL oracle Python
+        if: runner.os == 'Linux'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.5'
+
       - name: Hosted engineering qualification
         if: runner.os == 'Linux'
         run: |
