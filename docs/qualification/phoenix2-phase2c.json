@@ -1,0 +1,264 @@
+{
+  "attribution_sha256": {
+    "LICENSE": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "NOTICE": "01573b6084f62ee1d13d03cfda32c57c92bbf8f549572adc2c73407119363ed4"
+  },
+  "baseline_commit": "81a95883ce79ba2cd96b3f2c313872cbdba83810",
+  "build": {
+    "clang_version": "23.1.6",
+    "compiler_command_sha256": "a4e3ebaa5b4b98505aac5253a6b661f93bb23743d9ab4f31faa388581fbb3616",
+    "driver_library_sha256": "ac254828c8b21ef70a566fbac9b7ee5902055c2a98b354cf3377587fc7b72832",
+    "driver_manifest_sha256": "23a3e34cc6fecd1da83047d5db94df494061634c9805e84c5a4178b117404ec6",
+    "glslang_version": "Glslang Version: 11:16.3.0",
+    "loader_sha256": "d5fd34e8b0dd6e6754dfd29684d5c72772ca1f5f0223cf719a00774ebb0e520e",
+    "runner_sha256": "cdfb5bbd681d595a7005b39e946419d921c8b45155e1f1a2ded27e383564bce1",
+    "runner_source_sha256": "099b84588b9446f29f3616d10395030f0d18f05e4ddd425c30c701ca0a03b24f",
+    "spirv_tools_version": "SPIRV-Tools v2026.2 unknown hash, 2026-07-17T00:00:00+00:00",
+    "tool_sha256": {
+      "bin/glslang": "f9ae14611e0cb34f17984ae4d81286d97711ac50d9fe5aea8644b1ec0e5ce535",
+      "bin/spirv-val": "e81d5007dc454d0c41b1dcbde459252ebbeb98a9e300de9c8244c1a63aa61391",
+      "lib64/libSPIRV-Tools-opt.so": "ea6ee01ddada4ecf43df10532cc002275af8e5ed3b674b330cc29fdf9a357d40",
+      "lib64/libSPIRV-Tools.so": "e67e3467037b016480df950a41fbf83ee134c10b8ed990759c27e3b4cdc8300b",
+      "lib64/libVkLayer_khronos_validation.so": "8c4a9e9011360a33d7f70a167e12023195a8a3f67d6ca5accea652157e95cc0a",
+      "share/vulkan/explicit_layer.d/VkLayer_khronos_validation.json": "6ba37faf671325ef83d0c5f8c38d41bdb09ea3592b7b1f7ec4311c75e4d05d8a"
+    },
+    "validation_layer_version": "1.4.350",
+    "vulkan_header_sha256": "55c06a17793bb1a9d752aa0906116fff9d1fb74f5dd3896777b92f124c9637aa",
+    "workloads": {
+      "consume": {
+        "glsl_sha256": "faed902e07be48cc7f4ab7ff340cba3c892bd8aedd8585bbac4cb868e3df36d9",
+        "spirv_sha256": "54e680aa5958ee9a206ec63a210a07756bc1fd4bfdf05ac2fc10dc6629159fec"
+      },
+      "produce": {
+        "glsl_sha256": "91be1bdadbb85c41a2181008894b61383b61d81e16238af8aa33ec5c6c84842f",
+        "spirv_sha256": "a0232d7d85342f43d9a6325ed5fae820daf6afe1ec3600ff1a80b908cb0e4b21"
+      }
+    }
+  },
+  "capabilities": {
+    "default_subgroup_size": 8,
+    "driver_id": 13,
+    "driver_version": "26.2.8",
+    "max_compute_workgroup_subgroups": 32,
+    "max_subgroup_size": 8,
+    "min_subgroup_size": 8,
+    "supported_required_sizes_for_workload": [
+      8
+    ],
+    "unsupported_target_sizes": [
+      32,
+      64
+    ],
+    "vulkan_api": "1.4.354",
+    "workgroup_invocations": 64
+  },
+  "checkouts": 2,
+  "environment": {
+    "driver": "Mesa Lavapipe 26.2.8 (llvmpipe, LLVM 23.1.5)",
+    "loader": "1.4.363.0-1.fc45",
+    "os": "Fedora Linux 45 KDE Plasma Desktop Edition (x86-64)"
+  },
+  "identical_receipts_and_runner_binaries": true,
+  "isolation": {
+    "physical_gpu_device_nodes_visible": false,
+    "private_network_namespace": true,
+    "private_pid_namespace": true
+  },
+  "lane": "Mesa Lavapipe software Vulkan",
+  "phase": "2C",
+  "physical_comparison": {
+    "application_allocation_limit_bytes": 8388608,
+    "executed": false,
+    "fence_wait_limit_ms": 100,
+    "status": "prepared, requires separate approval and live preflight",
+    "watchdog_s": 30
+  },
+  "process_runs_per_checkout": 9,
+  "regressions": {
+    "hosted_metal_opener": "pass",
+    "legacy_first_submit_faults": 5,
+    "legacy_qualification": [
+      {
+        "case_runs": 40,
+        "outcome": "matches public baseline",
+        "phase": "2A"
+      },
+      {
+        "case_runs": 60,
+        "outcome": "matches public baseline",
+        "phase": "2B"
+      }
+    ],
+    "legacy_radv_device_profiles": 10,
+    "python_control_tests_passed": 8,
+    "rust_hosted_failed": 0,
+    "rust_hosted_ignored": 18,
+    "rust_hosted_passed": 1716
+  },
+  "repetitions_per_case": 2,
+  "runs": [
+    {
+      "mode": "probe",
+      "requested_subgroup_size": null,
+      "resources_retired": {
+        "allocations": 0,
+        "buffers": 0,
+        "fences": 0,
+        "mappings": 0,
+        "timeline_semaphores": 0
+      },
+      "validation": {
+        "errors": 0,
+        "sync_hazards": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "mode": "validation",
+      "requested_subgroup_size": null,
+      "resources_retired": {
+        "allocations": 2,
+        "buffers": 2,
+        "fences": 0,
+        "mappings": 2,
+        "timeline_semaphores": 0
+      },
+      "validation": {
+        "errors": 1,
+        "sync_hazards": 1,
+        "warnings": 0
+      }
+    },
+    {
+      "allocation_bytes": 2304,
+      "boundary_canaries": "pass",
+      "completed_fences": 4,
+      "effective_subgroup_size": 8,
+      "mode": "mutation",
+      "outcome": "incorrect-output-detected",
+      "readbacks": [
+        {
+          "final_sha256": "992acd3e742daacb47b9e210e69e739c852114117c42585a012c09bff21c53cb",
+          "intermediate_sha256": "92910949e6c1ec433e00e85dd19db281474f4c1f3f85288c3afe51a32dd2d287"
+        },
+        {
+          "final_sha256": "bb3309b5eb8e0cf6037fe5c82884b21bcf7e11d87e140cc8641a5458eec58a97",
+          "intermediate_sha256": "60a0563b99e828821b2f2df4a08395646c1a6966c5147641615b552e2e6de0c3"
+        }
+      ],
+      "requested_subgroup_size": null,
+      "resources_retired": {
+        "allocations": 8,
+        "buffers": 8,
+        "fences": 4,
+        "mappings": 8,
+        "timeline_semaphores": 2
+      },
+      "validation": {
+        "errors": 0,
+        "sync_hazards": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "allocation_bytes": 2304,
+      "boundary_canaries": "pass",
+      "completed_fences": 4,
+      "effective_subgroup_size": 8,
+      "mode": "run",
+      "outcome": "qualified",
+      "readbacks": [
+        {
+          "final_sha256": "9317f3d9f94918218e48b980f8c4d4ddda163eab3cdf885677b5996d63b31cec",
+          "intermediate_sha256": "92910949e6c1ec433e00e85dd19db281474f4c1f3f85288c3afe51a32dd2d287"
+        },
+        {
+          "final_sha256": "e49db82f01d6feca8e7106ffcce7d055fc5ea31a6d73ca593c3c2a05dca0bd8b",
+          "intermediate_sha256": "60a0563b99e828821b2f2df4a08395646c1a6966c5147641615b552e2e6de0c3"
+        }
+      ],
+      "requested_subgroup_size": null,
+      "resources_retired": {
+        "allocations": 8,
+        "buffers": 8,
+        "fences": 4,
+        "mappings": 8,
+        "timeline_semaphores": 2
+      },
+      "validation": {
+        "errors": 0,
+        "sync_hazards": 0,
+        "warnings": 0
+      }
+    },
+    {
+      "allocation_bytes": 2304,
+      "boundary_canaries": "pass",
+      "completed_fences": 4,
+      "effective_subgroup_size": 8,
+      "mode": "run",
+      "outcome": "qualified",
+      "readbacks": [
+        {
+          "final_sha256": "9317f3d9f94918218e48b980f8c4d4ddda163eab3cdf885677b5996d63b31cec",
+          "intermediate_sha256": "92910949e6c1ec433e00e85dd19db281474f4c1f3f85288c3afe51a32dd2d287"
+        },
+        {
+          "final_sha256": "e49db82f01d6feca8e7106ffcce7d055fc5ea31a6d73ca593c3c2a05dca0bd8b",
+          "intermediate_sha256": "60a0563b99e828821b2f2df4a08395646c1a6966c5147641615b552e2e6de0c3"
+        }
+      ],
+      "requested_subgroup_size": 8,
+      "resources_retired": {
+        "allocations": 8,
+        "buffers": 8,
+        "fences": 4,
+        "mappings": 8,
+        "timeline_semaphores": 2
+      },
+      "validation": {
+        "errors": 0,
+        "sync_hazards": 0,
+        "warnings": 0
+      }
+    }
+  ],
+  "rustsec": {
+    "database_revision": "9af89d8dc6de67777f9d58b78106c8add835ea2b",
+    "lockfiles": {
+      "host": {
+        "vulnerabilities": 0,
+        "warnings": {
+          "yanked": [
+            "pin-project-lite 0.2.17",
+            "serde 1.0.229",
+            "serde_core 1.0.229",
+            "serde_derive 1.0.229"
+          ]
+        }
+      },
+      "stela-boot": {
+        "vulnerabilities": 0,
+        "warnings": {
+          "unmaintained": [
+            "paste 1.0.15"
+          ],
+          "yanked": [
+            "serde 1.0.229",
+            "serde_core 1.0.229",
+            "serde_derive 1.0.229"
+          ]
+        }
+      }
+    }
+  },
+  "sanitizers": {
+    "asan_ubsan_with_leaks": "pass",
+    "process_runs": 10,
+    "scope": "C harness with the software Vulkan loader, ICD and validation layer",
+    "standalone_lsan": "pass"
+  },
+  "schema": 1,
+  "source_clean": true,
+  "source_commit": "dce67fb0eab2f6384a6689bfb4ece9cdec01ec5d"
+}
