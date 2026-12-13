@@ -186,14 +186,6 @@ pub(super) fn qualify(
 }
 
 fn observed(stdout: &str, outcome: &str) -> Result<Value> {
-    fn line<'a>(stdout: &'a str, prefix: &str) -> Result<&'a str> {
-        let mut matches = stdout.lines().filter_map(|line| line.strip_prefix(prefix));
-        let value = matches
-            .next()
-            .with_context(|| format!("missing {prefix} evidence"))?;
-        ensure!(matches.next().is_none(), "duplicate {prefix} evidence");
-        Ok(value)
-    }
     use sha2::{Digest, Sha256};
     ensure!(line(stdout, "OUTCOME ")? == outcome, "unexpected outcome");
     let code = decode_hex(line(stdout, "ISA ")?)?;
@@ -231,7 +223,16 @@ fn observed(stdout: &str, outcome: &str) -> Result<Value> {
     }))
 }
 
-fn decode_hex(value: &str) -> Result<Vec<u8>> {
+pub(super) fn line<'a>(stdout: &'a str, prefix: &str) -> Result<&'a str> {
+    let mut matches = stdout.lines().filter_map(|line| line.strip_prefix(prefix));
+    let value = matches
+        .next()
+        .with_context(|| format!("missing {prefix} evidence"))?;
+    ensure!(matches.next().is_none(), "duplicate {prefix} evidence");
+    Ok(value)
+}
+
+pub(super) fn decode_hex(value: &str) -> Result<Vec<u8>> {
     ensure!(
         value.is_ascii() && value.len() % 2 == 0,
         "invalid hex extent"

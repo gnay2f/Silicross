@@ -8,9 +8,13 @@ Keep locked builds and host suites green on Linux, macOS and Windows. Check both
 
 Qualify a pinned synthetic shader from AIR through NIR, RADV and ACO on the GFX1103 profile. Submit both wave modes to an isolated DRM shim, interpret the submitted machine code on the CPU, compare the readback with an independent reference, and account for modeled resources after success and injected failures. See the [scope and reproduction instructions](PHOENIX2.md).
 
-## Next milestone · Checked dispatch ordering
+## Phase 2B · Checked dispatch ordering
 
-Add a second, independently specified shader that consumes the first dispatch's output in another buffer. Use both wave widths and vary workgroup count, then compare both buffers with exact reference bytes. Cover missing inter-dispatch dependency and canceled completion, and reject early visibility. Validate declared memory ranges and prove both allocations and their synchronization objects are retired. Keep these checks inside the isolated hosted harness.
+The [hosted dependent fixture](PHOENIX2-DEPENDENT.md) submits two independently compiled shaders for both subgroup sizes. It checks the exact intermediate and final data, the producer timeline and backing buffer, completion, host visibility, cancellation and resource retirement. The evidence covers a 64-invocation workgroup in each dispatch and two independent chains on one queue.
+
+## Next milestone · Fedora Vulkan comparison
+
+Build and review a small, independently authored SPIR-V equivalent. Run it against software Vulkan with validation before requesting separate authorization for a bounded physical comparison through Fedora's existing AMDGPU driver. Compare both subgroup sizes with the hosted byte and digest reference under the [qualification plan](PHOENIX2-DEPENDENT.md#proposed-next-physical-comparison).
 
 ## Later gates
 

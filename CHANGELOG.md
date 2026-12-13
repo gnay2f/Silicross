@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 2B Phoenix2 dependent dispatch qualification
+
+- Qualify a second synthetic AIR shader that consumes the first shader's GEM-backed output for GFX1103 wave32 and wave64.
+- Check the exact inter-dispatch timeline edge, disjoint resource backing, GFX11 host visibility request, completion and retirement.
+- Reject synchronization and resource faults and detect stale, partially committed and corrupted intermediate data.
+- Classify the broader ignored-test baseline, update the GitHub cache action runtime and document the separate physical comparison gate.
+
 ## Phase 2A Phoenix2 hosted qualification
 
 - Resolved RUSTSEC-2026-0387 in both lockfiles with crypto-bigint 0.7.9 and coordinated P-256, P-384 and HPKE upgrades. Qualified the retained restore verification behavior and the freestanding build.

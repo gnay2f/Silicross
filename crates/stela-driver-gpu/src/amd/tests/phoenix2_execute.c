@@ -13,15 +13,17 @@
 
 static nir_def *bind_buffer(nir_builder *b, const struct stela_air_buffer *buffer, void *data)
 {
-   bool *bound = data;
-   if (*bound || buffer->index != 7 || buffer->address_space != 1 || buffer->access != STELA_AIR_READ_WRITE ||
+   unsigned *bindings = data;
+   if (buffer->index < 7 || buffer->index > 8 || buffer->address_space != 1 || buffer->access != STELA_AIR_READ_WRITE ||
        buffer->type_size != 4 || buffer->type_alignment != 4)
       return NULL;
-   *bound = true;
-   return nir_pack_64_2x32(b, nir_load_push_constant(b, 2, 32, nir_imm_int(b, 0), .range = 8));
+   unsigned index = buffer->index - 7;
+   *bindings |= 1u << index;
+   return nir_pack_64_2x32(b, nir_load_push_constant(b, 2, 32, nir_imm_int(b, 8 * index), .range = 8));
 }
 
-static nir_shader *translate(const char *path, const nir_shader_compiler_options *nir_options)
+nir_shader *phoenix2_translate(const char *path, const nir_shader_compiler_options *nir_options,
+                               unsigned buffer_count)
 {
    FILE *input = fopen(path, "rb");
    if (!input)
@@ -42,16 +44,16 @@ static nir_shader *translate(const char *path, const nir_shader_compiler_options
       data += offset;
       size = length;
    }
-   bool bound = false;
+   unsigned bindings = 0;
    const struct stela_air_options options = {
        .workgroup_size = {PHOENIX2_LANES, 1, 1},
        .max_instructions = 64,
        .bind_buffer = bind_buffer,
-       .binding_data = &bound,
+       .binding_data = &bindings,
    };
    struct stela_air_error error;
    nir_shader *shader = stela_air_to_nir(data, size, "kernel", nir_options, &options, &error);
-   if (!shader || !bound) {
+   if (!shader || bindings != (1u << buffer_count) - 1) {
       fprintf(stderr, "Phoenix2 AIR translation: %s\n", error.detail);
       ralloc_free(shader);
       return NULL;
@@ -62,7 +64,7 @@ static nir_shader *translate(const char *path, const nir_shader_compiler_options
 
 static uint32_t input_word(unsigned index) { return 0x80ff0100u + index * 0x10101u; }
 
-static void dump(const char *label, const void *data, size_t size)
+void phoenix2_dump(const char *label, const void *data, size_t size)
 {
    const uint8_t *bytes = data;
    printf("%s ", label);
@@ -134,7 +136,7 @@ int phoenix2_execute(VkPhysicalDevice physical, VkDevice device, uint32_t family
    int result = 1;
    const enum phoenix2_fault fault = phoenix2_fault();
    const char *outcome = NULL;
-   nir_shader *nir = translate(bitcode, options);
+   nir_shader *nir = phoenix2_translate(bitcode, options, 1);
    REQUIRE(nir);
    TRY(vkCreatePipelineLayout(
        device,
@@ -190,7 +192,7 @@ int phoenix2_execute(VkPhysicalDevice physical, VkDevice device, uint32_t family
    REQUIRE(shader->config.scratch_bytes_per_wave == 0 && shader->config.lds_size == 0);
    printf("SHADER wave=%u workgroup=%u sgprs=%u vgprs=%u bytes=%u\n", wave, PHOENIX2_LANES,
           shader->config.num_sgprs, shader->config.num_vgprs, shader->exec_size);
-   dump("ISA", shader->code, shader->exec_size);
+   phoenix2_dump("ISA", shader->code, shader->exec_size);
 
    const size_t bytes = PHOENIX2_BYTES + 2 * PHOENIX2_GUARD;
    TRY(vkCreateBuffer(
@@ -340,7 +342,7 @@ int phoenix2_execute(VkPhysicalDevice physical, VkDevice device, uint32_t family
          REQUIRE(matches == (fault == PHOENIX2_NONE));
          outcome = matches ? "qualified" : "readback-refused";
          if (matches)
-            dump("READBACK", words, PHOENIX2_BYTES);
+            phoenix2_dump("READBACK", words, PHOENIX2_BYTES);
       }
    }
    for (unsigned i = 0; i < PHOENIX2_GUARD; i++) {

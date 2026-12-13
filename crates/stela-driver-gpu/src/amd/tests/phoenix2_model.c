@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Bounded model of the AMDGPU UAPI used by one synthetic compute dispatch. */
+/* Bounded model of the AMDGPU UAPI used by synthetic compute dispatches. */
 #include "phoenix2_execute.h"
 #include "phoenix2_model.h"
 #include "amd/common/sid.h"
@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -47,8 +48,25 @@ struct residency {
 static const char *const faults[] = {
     "none",       "submit", "incomplete", "metadata",  "range",
     "allocation", "fence",  "sync",       "interrupt", "readback",
+    "missing", "early", "reject-b", "cancel-b", "premature", "bad-sync",
+    "overlap", "destroy", "foreign-buffer", "foreign-sync", "no-barrier",
+    "stale", "partial", "wrong",
 };
+struct batch {
+   uint64_t intermediate_va, final_va;
+   struct mapping intermediate, final;
+   struct sync dependency;
+   bool produced, consumed, intermediate_visible, final_visible;
+};
+
 static struct {
+   bool dependent;
+   struct batch batches[PHOENIX2_BATCHES];
+   enum phoenix2_stage pending_stage;
+   unsigned pending_batch;
+   bool pending_visible, tracking_fence;
+   uint32_t expected_fence, pending_fence;
+   struct mapping input;
    bool active, allocating, armed, hit, inconsistent;
    enum phoenix2_fault fault;
    struct phoenix2_dispatch dispatch;
@@ -61,7 +79,7 @@ static struct {
    bool pending;
    int fd;
    struct mapping output;
-   uint32_t output_words[PHOENIX2_LANES];
+   uint32_t output_words[PHOENIX2_LANES], before[PHOENIX2_LANES];
    struct drm_amdgpu_cs_chunk_syncobj signals[MAX_SIGNALS];
    unsigned signal_count;
 } model;
@@ -75,11 +93,14 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
       }                                                                                                      \
    } while (0)
 
-void phoenix2_model_start(const char *name)
+void phoenix2_model_start(const char *name, bool dependent)
 {
    for (unsigned i = 0; i < ARRAY_SIZE(faults); i++) {
+      if (i && (i >= PHOENIX2_MISSING) != dependent)
+         continue;
       if (!strcmp(name, faults[i]) && stela_phoenix2_bo_io) {
          model.active = true;
+         model.dependent = dependent;
          model.fault = i;
          return;
       }
@@ -116,6 +137,48 @@ static int failure(int error)
 static bool range(uint64_t address, uint64_t length, uint64_t base, uint64_t extent)
 {
    return address >= base && address - base <= extent && length <= extent - (address - base);
+}
+
+static bool overlaps(uint64_t left, uint64_t right)
+{
+   return left <= right ? right - left < PHOENIX2_BYTES : left - right < PHOENIX2_BYTES;
+}
+
+bool phoenix2_model_batch(unsigned index, uint64_t intermediate, uint64_t final)
+{
+   if (!model.dependent || index >= PHOENIX2_BATCHES || !intermediate || !final ||
+       overlaps(intermediate, final) || model.batches[index].intermediate_va)
+      return false;
+   for (unsigned i = 0; i < PHOENIX2_BATCHES; i++) {
+      const struct batch *batch = &model.batches[i];
+      if (batch->intermediate_va &&
+          (overlaps(intermediate, batch->intermediate_va) || overlaps(intermediate, batch->final_va) ||
+           overlaps(final, batch->intermediate_va) || overlaps(final, batch->final_va)))
+         return false;
+   }
+   model.batches[index].intermediate_va = intermediate;
+   model.batches[index].final_va = final;
+   return true;
+}
+
+bool phoenix2_model_read(unsigned index, enum phoenix2_stage stage, uint32_t words[PHOENIX2_LANES])
+{
+   if (index >= PHOENIX2_BATCHES)
+      return false;
+   pthread_mutex_lock(&lock);
+   const struct batch *batch = &model.batches[index];
+   const bool producer = stage == PHOENIX2_PRODUCER;
+   const struct mapping at = producer ? batch->intermediate : batch->final;
+   const struct bo *bo = &model.bos[at.handle];
+   const bool allowed = at.handle && bo->mapping && range(at.offset, PHOENIX2_BYTES, 0, bo->map_size) &&
+                        (producer ? batch->intermediate_visible : batch->final_visible);
+   if (allowed)
+      memcpy(words, (const uint8_t *)bo->mapping + at.offset, PHOENIX2_BYTES);
+   else if (!producer && model.fault == PHOENIX2_PREMATURE && model.pending &&
+            model.pending_stage == PHOENIX2_CONSUMER && model.pending_batch == index)
+      model.hit = true;
+   pthread_mutex_unlock(&lock);
+   return allowed;
 }
 
 static bool resident(const struct residency *resident_bos, uint32_t handle)
@@ -193,14 +256,43 @@ static bool is_signaled(const struct sync *entry, uint64_t point)
    return entry && (point ? entry->point >= point : entry->binary);
 }
 
+void phoenix2_model_track_fence(void)
+{
+   pthread_mutex_lock(&lock);
+   model.tracking_fence = true;
+   model.expected_fence = 0;
+   pthread_mutex_unlock(&lock);
+}
+
+static bool pending_unsignaled(void)
+{
+   const struct sync *fence = sync_lookup(model.pending_fence);
+   if (!fence || fence->binary)
+      return false;
+   if (model.pending_stage == PHOENIX2_PRODUCER) {
+      const struct sync dependency = model.batches[model.pending_batch].dependency;
+      const struct sync *timeline = sync_lookup(dependency.handle);
+      return timeline && timeline->point < dependency.point;
+   }
+   return true;
+}
+
 static bool complete(void)
 {
    if (!model.pending)
       return false;
    if (model.fault == PHOENIX2_READBACK)
       model.output_words[0] ^= 1;
-   if (!stela_phoenix2_bo_io(model.fd, model.output.handle, model.output.offset, model.output_words,
-                             sizeof(model.output_words), true))
+   const bool producer = model.pending_stage == PHOENIX2_PRODUCER;
+   const bool consumer = model.pending_stage == PHOENIX2_CONSUMER;
+   size_t bytes = sizeof(model.output_words);
+   /* These mutations corrupt A's committed backing, never B's computed result. */
+   if (producer && model.fault == PHOENIX2_WRONG)
+      model.output_words[0] ^= 1;
+   if (producer && model.fault == PHOENIX2_PARTIAL)
+      bytes -= sizeof(model.output_words[0]);
+   if (!(producer && model.fault == PHOENIX2_STALE) &&
+       !stela_phoenix2_bo_io(model.fd, model.output.handle, model.output.offset, model.output_words, bytes, true))
       return false;
    for (unsigned i = 0; i < model.signal_count; i++) {
       const struct drm_amdgpu_cs_chunk_syncobj *signal = &model.signals[i];
@@ -212,6 +304,20 @@ static bool complete(void)
       else
          entry->binary = true;
    }
+   if (producer || consumer) {
+      struct batch *batch = &model.batches[model.pending_batch];
+      if (producer) {
+         batch->intermediate = model.output;
+         batch->produced = true;
+         batch->intermediate_visible = model.pending_visible;
+      } else {
+         batch->final = model.output;
+         batch->consumed = true;
+         batch->final_visible = model.pending_visible;
+         model.hit |= model.fault == PHOENIX2_STALE || model.fault == PHOENIX2_PARTIAL ||
+                      model.fault == PHOENIX2_WRONG;
+      }
+   }
    model.completed++;
    model.pending = false;
    return true;
@@ -222,14 +328,29 @@ static int wait_for(unsigned count, const uint32_t *handles, const uint64_t *poi
 {
    if (!count || count > MAX_SYNC || !handles)
       return failure(EINVAL);
+   if (model.tracking_fence) {
+      model.tracking_fence = false;
+      const struct sync *entry = count == 1 && (!points || !points[0]) ? sync_lookup(handles[0]) : NULL;
+      if (!entry || entry->binary)
+         return failure(EINVAL);
+      model.expected_fence = entry->handle;
+   }
    bool job = false;
    for (unsigned i = 0; i < count; i++) {
       if (!sync_lookup(handles[i]))
          return failure(EINVAL);
-      for (unsigned j = 0; model.pending && j < model.signal_count; j++)
-         job |= handles[i] == model.signals[j].handle;
+      if (model.dependent) {
+         job |= model.pending && handles[i] == model.pending_fence && (!points || !points[i]);
+      } else {
+         for (unsigned j = 0; model.pending && j < model.signal_count; j++)
+            job |= handles[i] == model.signals[j].handle && (points ? points[i] : 0) == model.signals[j].point;
+      }
    }
    if (job) {
+      if (model.fault == PHOENIX2_CANCEL_B && model.pending_stage == PHOENIX2_CONSUMER) {
+         model.hit = true;
+         return failure(ETIME);
+      }
       switch (model.fault) {
       case PHOENIX2_INCOMPLETE:
          model.hit = true;
@@ -266,6 +387,7 @@ static int wait_for(unsigned count, const uint32_t *handles, const uint64_t *poi
 struct pm4 {
    uint32_t registers[1024];
    bool written[1024];
+   bool dispatched, visibility_packet;
 };
 
 static int dispatch_packets(int fd, const struct residency *bos, uint64_t address, unsigned bytes,
@@ -307,15 +429,24 @@ static int dispatch_packets(int fd, const struct residency *bos, uint64_t addres
              ((uint64_t)registers[pgm] << 8 | (uint64_t)registers[pgm + 1] << 40) !=
                  (d->code_va & UINT64_C(0xffffffffffff)) ||
              !written[x] || !written[y] || !written[z] || registers[x] != PHOENIX2_LANES ||
-             registers[y] != 1 || registers[z] != 1 || d->push_sgpr >= ARRAY_SIZE(state->registers) - 1 ||
+             registers[y] != 1 || registers[z] != 1 || d->push_sgpr > ARRAY_SIZE(state->registers) - 4 ||
              !written[d->push_sgpr] || !written[d->push_sgpr + 1]) {
             fprintf(stderr, "Phoenix2 dispatch metadata did not match its pipeline\n");
 
             return -EINVAL;
          }
          const uint64_t argument = registers[d->push_sgpr] | (uint64_t)registers[d->push_sgpr + 1] << 32;
-         if (!range(argument, PHOENIX2_BYTES, d->buffer_va, PHOENIX2_BYTES))
+         if (d->stage == PHOENIX2_CONSUMER) {
+            if (argument != d->input_va || !written[d->push_sgpr + 2] || !written[d->push_sgpr + 3])
+               return -ERANGE;
+            const uint64_t destination = registers[d->push_sgpr + 2] |
+                                         (uint64_t)registers[d->push_sgpr + 3] << 32;
+            if (destination != d->buffer_va)
+               return -ERANGE;
+         } else if (argument != d->buffer_va) {
             return -ERANGE;
+         }
+         state->dispatched = true;
          found++;
       } else if (op == PKT3_INDIRECT_BUFFER) {
          if (words != 3)
@@ -340,6 +471,11 @@ static int dispatch_packets(int fd, const struct residency *bos, uint64_t addres
          const unsigned span = G_506_BYTE_COUNT(ib[i + 5]);
          if (!span || !resolve(bos, source, span, AMDGPU_VM_PAGE_EXECUTABLE).handle)
             return -EINVAL;
+      } else if (op == PKT3_ACQUIRE_MEM) {
+         /* Standard GFX11 GCR form emitted by this pinned RADV for
+          * COMPUTE_SHADER/SHADER_WRITE -> HOST/HOST_READ. Check only the
+          * packet and its GL2 writeback request, never CPU cache behavior. */
+         state->visibility_packet |= state->dispatched && words == 7 && G_587_GL2_WB(ib[i + 6]);
       } else {
          /* These packets are setup, cache or bookkeeping for the bounded
           * compute case. Their device-side effects are outside this model. */
@@ -349,7 +485,6 @@ static int dispatch_packets(int fd, const struct residency *bos, uint64_t addres
          case PKT3_WRITE_DATA:
          case PKT3_EVENT_WRITE:
          case PKT3_RELEASE_MEM:
-         case PKT3_ACQUIRE_MEM:
          case PKT3_SET_CONTEXT_REG:
          case PKT3_SET_UCONFIG_REG:
             break;
@@ -375,6 +510,19 @@ static int submit(int fd, union drm_amdgpu_cs *request)
       model.hit = model.fault == PHOENIX2_METADATA;
       return failure(EINVAL);
    }
+   const bool producer = d->stage == PHOENIX2_PRODUCER;
+   const bool consumer = d->stage == PHOENIX2_CONSUMER;
+   if (d->batch >= PHOENIX2_BATCHES || model.dependent != (producer || consumer))
+      return failure(EINVAL);
+   struct batch *batch = &model.batches[d->batch];
+   if (consumer && (!batch->produced || model.pending)) {
+      model.hit = model.fault == PHOENIX2_EARLY && !batch->produced && model.pending && pending_unsignaled();
+      return failure(EINVAL);
+   }
+   if (consumer && model.fault == PHOENIX2_REJECT_B) {
+      model.hit = true;
+      return failure(ECANCELED);
+   }
    const uint64_t *chunks = (const void *)(uintptr_t)request->in.chunks;
    if (!chunks || !request->in.num_chunks || request->in.num_chunks > 32 || model.pending)
       return failure(EINVAL);
@@ -382,6 +530,8 @@ static int submit(int fd, union drm_amdgpu_cs *request)
    const struct drm_amdgpu_cs_chunk_ib *ibs[8];
    unsigned ib_count = 0, signals = 0;
    bool dependency = false;
+   uint32_t signal_dependency = 0;
+   bool signals_fence = false;
    for (unsigned i = 0; i < request->in.num_chunks; i++) {
       const struct drm_amdgpu_cs_chunk *chunk = (const void *)(uintptr_t)chunks[i];
       if (!chunk || !chunk->chunk_data || !chunk->length_dw || chunk->length_dw > 256)
@@ -410,11 +560,14 @@ static int submit(int fd, union drm_amdgpu_cs *request)
             uint64_t point = waits[j].point;
             if (point == 5 && model.fault == PHOENIX2_SYNC)
                point++;
-            if (!is_signaled(sync_lookup(waits[j].handle), point)) {
-               model.hit = model.fault == PHOENIX2_SYNC && waits[j].point == 5;
+            const bool inject = consumer && point == PHOENIX2_POINT && model.fault == PHOENIX2_BAD_SYNC;
+            const uint32_t handle = inject ? UINT32_MAX : waits[j].handle;
+            if (!is_signaled(sync_lookup(handle), point)) {
+               model.hit = inject || (model.fault == PHOENIX2_SYNC && waits[j].point == 5);
                return failure(EINVAL);
             }
-            dependency |= point == 5;
+            dependency |= consumer ? point == batch->dependency.point && handle == batch->dependency.handle
+                                   : point == 5;
          }
          break;
       }
@@ -430,6 +583,12 @@ static int submit(int fd, union drm_amdgpu_cs *request)
             memcpy(&signal, (const uint8_t *)data + j * stride, stride);
             if (!sync_lookup(signal.handle))
                return failure(EINVAL);
+            if (producer && signal.point == PHOENIX2_POINT) {
+               if (signal_dependency)
+                  return failure(EINVAL);
+               signal_dependency = signal.handle;
+            }
+            signals_fence |= signal.handle == model.expected_fence && !signal.point;
             model.signals[signals++] = signal;
          }
          break;
@@ -444,7 +603,12 @@ static int submit(int fd, union drm_amdgpu_cs *request)
          return failure(EINVAL);
       }
    }
-   if (!ib_count || !bo_list.list || !signals || !dependency) {
+   if (consumer && !dependency) {
+      model.hit = model.fault == PHOENIX2_MISSING || model.fault == PHOENIX2_FOREIGN_SYNC;
+      return failure(EINVAL);
+   }
+   if (!ib_count || !bo_list.list || !signals || (producer ? !signal_dependency : !dependency) ||
+       (model.dependent && !signals_fence)) {
       fprintf(stderr, "Phoenix2 CS incomplete ib=%u bo=%u signal=%u dependency=%d\n", ib_count, bo_list.count,
               signals, dependency);
       return failure(EINVAL);
@@ -483,14 +647,47 @@ static int submit(int fd, union drm_amdgpu_cs *request)
       fprintf(stderr, "Phoenix2 uploaded code does not match the pipeline\n");
       return failure(EINVAL);
    }
-   if (!stela_phoenix2_bo_io(fd, output.handle, output.offset, model.output_words, sizeof(model.output_words),
-                             false) ||
-       !phoenix2_run_isa(code, d->code_size, d->wave, d->buffer_va, model.output_words)) {
+   struct mapping input = output;
+   if (consumer) {
+      input = resolve(&bo_list, d->input_va, PHOENIX2_BYTES, AMDGPU_VM_PAGE_READABLE);
+      if (!input.handle)
+         return failure(EINVAL);
+      if (input.handle == output.handle && overlaps(input.offset, output.offset)) {
+         model.hit = model.fault == PHOENIX2_OVERLAP;
+         return failure(EINVAL);
+      }
+      if (d->input_va != batch->intermediate_va || input.handle != batch->intermediate.handle ||
+          input.offset != batch->intermediate.offset || d->buffer_va != batch->final_va || batch->consumed) {
+         model.hit = model.fault == PHOENIX2_FOREIGN_BUFFER;
+         return failure(EINVAL);
+      }
+   } else if (producer && (d->buffer_va != batch->intermediate_va || batch->produced)) {
+      return failure(EINVAL);
+   }
+   uint32_t input_words[PHOENIX2_LANES];
+   if (!stela_phoenix2_bo_io(fd, input.handle, input.offset, input_words, sizeof(input_words), false) ||
+       !phoenix2_run_isa(code, d->code_size, d->wave, consumer ? d->input_va : d->buffer_va,
+                        d->buffer_va, input_words, model.output_words)) {
       fprintf(stderr, "Phoenix2 CPU interpretation refused the submitted shader\n");
       return failure(EINVAL);
    }
 
+   if (model.dependent &&
+       !stela_phoenix2_bo_io(fd, output.handle, output.offset, model.before, sizeof(model.before), false))
+      return failure(EINVAL);
+   if (producer)
+      batch->dependency = (struct sync){.handle = signal_dependency, .point = PHOENIX2_POINT};
+   if ((producer || consumer) && !state.visibility_packet) {
+      if (!(consumer && model.fault == PHOENIX2_NO_BARRIER))
+         return failure(EINVAL);
+      model.hit = true;
+   }
    model.pending = true;
+   model.pending_stage = d->stage;
+   model.pending_fence = model.expected_fence;
+   model.pending_batch = d->batch;
+   model.pending_visible = state.visibility_packet;
+   model.input = input;
    model.output = output;
    model.fd = fd;
    model.signal_count = signals;
@@ -503,6 +700,22 @@ static int ioctl_under_lock(int fd, unsigned long request, void *arg, int (*forw
 {
    if (request == DRM_IOCTL_AMDGPU_CS && model.armed)
       return submit(fd, arg);
+   if (model.dependent && model.pending) {
+      if (request == DRM_IOCTL_GEM_CLOSE) {
+         const uint32_t handle = ((const struct drm_gem_close *)arg)->handle;
+         if (handle == model.output.handle || handle == model.input.handle)
+            return failure(EBUSY);
+      }
+      if (request == DRM_IOCTL_SYNCOBJ_DESTROY) {
+         const uint32_t handle = ((const struct drm_syncobj_destroy *)arg)->handle;
+         for (unsigned i = 0; i < model.signal_count; i++)
+            if (model.signals[i].handle == handle)
+               return failure(EBUSY);
+         if (model.pending_stage == PHOENIX2_CONSUMER &&
+             handle == model.batches[model.pending_batch].dependency.handle)
+            return failure(EBUSY);
+      }
+   }
    if (request == DRM_IOCTL_SYNCOBJ_WAIT) {
       struct drm_syncobj_wait *wait = arg;
       return wait_for(wait->count_handles, (const void *)(uintptr_t)wait->handles, NULL,
@@ -706,10 +919,34 @@ int __wrap_munmap(void *addr, size_t size)
    return result;
 }
 
+bool phoenix2_model_probe_destroy(void)
+{
+   if (!model.pending || model.fault != PHOENIX2_DESTROY || !model.signal_count)
+      return false;
+   struct drm_gem_close bo = {.handle = model.output.handle};
+   struct drm_syncobj_destroy syncobj = {.handle = model.pending_fence};
+   /* Test the ioctl boundary, without invalidating live Vulkan objects. */
+   if (ioctl(model.fd, DRM_IOCTL_GEM_CLOSE, &bo) != -1 || errno != EBUSY ||
+       ioctl(model.fd, DRM_IOCTL_SYNCOBJ_DESTROY, &syncobj) != -1 || errno != EBUSY)
+      return false;
+   model.hit = true;
+   return true;
+}
+
 bool phoenix2_model_retire(void)
 {
    pthread_mutex_lock(&lock);
    if (model.pending) {
+      if (model.dependent) {
+         uint32_t actual[PHOENIX2_LANES];
+         RECORD(stela_phoenix2_bo_io(model.fd, model.output.handle, model.output.offset, actual, sizeof(actual), false) &&
+                !memcmp(model.before, actual, sizeof(actual)));
+         /* For the early-consumer case, check this before rejecting the
+          * submission: RADV can wake userspace synchronization after device
+          * loss. Those wakeups cannot commit or expose model output. */
+         if (model.fault != PHOENIX2_EARLY)
+            RECORD(pending_unsignaled());
+      }
       model.canceled++;
       model.pending = false;
    }
@@ -723,8 +960,9 @@ bool phoenix2_model_finish(void)
                          model.fault == PHOENIX2_INTERRUPT;
    const bool complete = model.fault == PHOENIX2_NONE || model.fault == PHOENIX2_READBACK;
    const bool allocated_failed = model.fault == PHOENIX2_ALLOCATE;
-   RECORD(model.submissions == !allocated_failed && model.completed == complete &&
-          model.canceled == canceled);
+   if (!model.dependent)
+      RECORD(model.submissions == !allocated_failed && model.completed == complete &&
+             model.canceled == canceled);
    RECORD(model.fault == PHOENIX2_NONE || model.hit);
    RECORD(model.allocated && model.allocated == model.closed && model.mapped &&
           model.mapped == model.unmapped);

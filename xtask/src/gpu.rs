@@ -13,6 +13,7 @@ mod mesa;
 mod metal_suite;
 mod nvk;
 mod phoenix2;
+mod phoenix2_dependent;
 mod radv;
 mod radv_archive;
 mod radv_identity;

@@ -150,6 +150,7 @@ pub fn test(jobs: u16, phoenix2_only: bool) -> Result<()> {
             .args(&words[1..]),
     )?;
     super::phoenix2::qualify(&build, &output, &program, &shim, &llvm, &id, &identity)?;
+    super::phoenix2_dependent::qualify(&output, &program, &shim, &llvm, &id, &identity)?;
     if phoenix2_only {
         return Ok(());
     }
@@ -463,7 +464,12 @@ fn link_test(
     }
     units.extend(air_units(
         &sources,
-        &["phoenix2_execute", "phoenix2_model", "phoenix2_isa"],
+        &[
+            "phoenix2_execute",
+            "phoenix2_dependent",
+            "phoenix2_model",
+            "phoenix2_isa",
+        ],
     ));
     let mut objects = Vec::new();
     for (source, flags) in units {

@@ -391,16 +391,17 @@ static void qualify_pipeline_cache(VkDevice device, PFN_vkGetDeviceProcAddr get_
 
 int main(int argc, char **argv)
 {
-	CHECK(argc == 2 || argc == 3 || argc == 6);
-	const bool execution = argc == 6;
+	CHECK(argc == 2 || argc == 3 || argc == 6 || argc == 7);
+	const bool dependent = argc == 7;
+	const bool execution = argc >= 6;
 	const char *fault = argc == 3 ? argv[2] : "";
 	CHECK(stela_amdgpu_test_shim && stela_amdgpu_test_shim());
 	phoenix2 = !strcmp(argv[1], "phoenix2");
 	if (execution) {
-		CHECK(phoenix2 && !strcmp(argv[2], "execute"));
+		CHECK(phoenix2 && !strcmp(argv[2], dependent ? "dependent" : "execute"));
 		CHECK(!strcmp(argv[3], "32") || !strcmp(argv[3], "64"));
 		CHECK(access("/dev/dri", F_OK) == -1 && errno == ENOENT);
-		phoenix2_model_start(argv[4]);
+		phoenix2_model_start(argv[4], dependent);
 	}
 	VkPhysicalDeviceType expected_type = !strcmp(argv[1], "discrete")
 						     ? VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
@@ -566,7 +567,11 @@ int main(int argc, char **argv)
 	}
 	VK(vkCreateDevice(physical, &device_info, NULL, &device));
 	if (execution) {
-		int result = phoenix2_execute(physical, device, family, vkGetDeviceProcAddr,
+		int result = dependent
+			? phoenix2_dependent(physical, device, family, vkGetDeviceProcAddr,
+			                     vkGetPhysicalDeviceMemoryProperties,
+			                     options[MESA_SHADER_COMPUTE], atoi(argv[3]), argv[5], argv[6])
+			: phoenix2_execute(physical, device, family, vkGetDeviceProcAddr,
 		                              vkGetPhysicalDeviceMemoryProperties,
 		                              options[MESA_SHADER_COMPUTE], atoi(argv[3]), argv[5]);
 		PFN_vkDestroyDevice destroy = (PFN_vkDestroyDevice)vkGetDeviceProcAddr(device, "vkDestroyDevice");
